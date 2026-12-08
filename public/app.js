@@ -53,29 +53,36 @@ function bar(title, sub, back) {
 }
 
 /* ---------------- screens ---------------- */
+const TG = 'https://t.me/hossambayoumi199';
+const YT = 'https://youtube.com/channel/UCHs62lUTmt395pqfF-LHzcw';
+const ICON_TG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5.4 11.8l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z"/></svg>';
+const ICON_YT = '<svg viewBox="0 0 24 24"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#FF0000"/><path fill="#fff" d="M10 8.7v6.6l5.6-3.3z"/></svg>';
+
 function landing() {
   setTitle('');
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  $root.innerHTML = `<div class="landing">
-    <div class="land-top"><span class="pill">الفصل الدراسي الأول</span><span class="pill">${AR(CAT.year)}</span></div>
-    <div class="land-body">
-      <h1 class="land-title">نماذج الاختبارات</h1>
-      <div class="land-sub">محلولة ومصححة لحظياً</div>
-      <div class="photo"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
-      <div class="author">إعداد: أ. حسام بيومي</div>
-      <div class="quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
-      <div class="how"><ol>
-        <li>امسح كود الـ QR الموجود بجانب السؤال.</li>
-        <li>حل السؤال في ورقتك بخطوات كاملة.</li>
-        <li>صوّر حلك وارفعه، وخذ درجتك فوراً مع الإجابة النموذجية.</li>
-      </ol></div>
-      <div class="land-actions">
+  $root.innerHTML = `<div class="cover">
+    <div class="blob"></div><div class="arc a1"></div><div class="arc a2"></div><div class="cube"></div>
+    <div class="cv-in">
+      <div class="cv-top"><span class="cv-pill">الفصل الدراسي الأول</span><span class="cv-pill">${esc(CAT.year.split('-').reverse().join('/'))}</span></div>
+      <h1 class="cv-title">الرياضيات</h1>
+      <div class="cv-bar">نماذج الاختبارات المحلولة</div>
+      <div class="cv-sub">امسح · حل · اعرف درجتك</div>
+      <div class="cv-note">امسح كود السؤال أو اضغط عليه، حل في ورقتك، ثم صوّر حلك لتعرف درجتك فوراً مع الإجابة النموذجية</div>
+      <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
+      <div class="cv-foot">
+        <div class="cv-side">
+          <div class="cv-social"><a href="${TG}" target="_blank" rel="noopener" aria-label="تيليجرام">${ICON_TG}</a><a href="${YT}" target="_blank" rel="noopener" aria-label="يوتيوب">${ICON_YT}</a></div>
+          <div class="cv-author">إعداد: <b>أ. حسام بيومي</b></div>
+        </div>
+        <div class="cv-photo"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
+      </div>
+      <div class="cv-actions">
         <a class="btn btn-navy" href="#/home">ابدأ ▶</a>
         ${standalone ? '' : `<button class="btn btn-gold" id="install">⬇ تنزيل البرنامج على الموبايل</button>`}
         <button class="btn btn-ghost" id="share">مشاركة التطبيق</button>
       </div>
     </div>
-    <div class="foot">جميع الحقوق محفوظة · أ. حسام بيومي</div>
   </div>`;
   const ib = document.getElementById('install');
   if (ib) ib.onclick = async () => {
@@ -95,36 +102,32 @@ async function share() {
   try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch { toast(url); }
 }
 
-function home() {
-  setTitle('الصفوف');
-  const R = results();
-  $root.innerHTML = bar('نماذج الاختبارات المحلولة', 'إعداد: أ. حسام بيومي', '#/') + `<main>
-    <div class="h2">اختر الصف</div>
-    <div class="grid">${CAT.sets.map(s => {
-      const done = s.units.filter(u => R[u.id]).length;
-      const short = s.grade.replace('الصف ', '').split(' ')[0];
-      return `<a class="card" href="#/s/${s.key}">
-        <div class="ic">${esc({العاشر:'١٠',الحادي:'١١',الثاني:'١٢'}[short] || '؟')}</div>
-        <div class="tx"><b>${esc(s.subject)} · ${esc(s.grade)}</b>
-          <small>${AR(new Set(s.units.map(u => u.model)).size)} نماذج · ${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small>
-          <div class="prog"><i style="width:${(done / s.units.length * 100).toFixed(1)}%"></i></div></div>
-        <span class="chev">‹</span></a>`; }).join('')}
-    </div></main>`;
-}
-
-function setView(key) {
-  const s = CAT.sets.find(x => x.key === key); if (!s) return home();
+const TABNAME = { g10: 'العاشر', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
+function home(key) {
+  if (!CAT.sets.find(s => s.key === key)) key = store.get('hb-tab') || CAT.sets[0].key;
+  if (!CAT.sets.find(s => s.key === key)) key = CAT.sets[0].key;
+  store.set('hb-tab', key);
+  const s = CAT.sets.find(x => x.key === key);
   setTitle(s.grade);
   const R = results();
   const models = [...new Set(s.units.map(u => u.model))];
-  $root.innerHTML = bar(`${s.subject} · ${s.grade}`, 'اختر النموذج', '#/home') + `<main>
-    <div class="h2">النماذج</div>
+  const done = s.units.filter(u => R[u.id]).length;
+  $root.innerHTML = `<header class="bar">
+      <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
+      <div class="t"><b>نماذج الاختبارات المحلولة</b><small>الفصل الدراسي الأول</small></div>
+      <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
+    </header><main>
+    <div class="hero"><img src="img/teacher.jpg" alt=""><div><b>أ. حسام بيومي</b><small>اختر صفك ثم النموذج، أو امسح كود أي سؤال</small></div></div>
+    <nav class="tabs" role="tablist">${CAT.sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/home/${x.key}">${esc(TABNAME[x.key] || x.grade)}</a>`).join('')}</nav>
+    <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
     <div class="grid models">${models.map(m => {
-      const us = s.units.filter(u => u.model === m), done = us.filter(u => R[u.id]).length;
+      const us = s.units.filter(u => u.model === m), d = us.filter(u => R[u.id]).length;
       return `<a class="card model" href="#/s/${key}/m/${m}"><div class="ic">${AR(m)}</div>
-        <b style="color:var(--navy)">النموذج ${ORD[m]}</b><small style="color:var(--muted)">${AR(us.length)} سؤال${done ? ` · ✓ ${AR(done)}` : ''}</small>
-        <div class="prog" style="width:80%"><i style="width:${(done / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
+        <b style="color:var(--navy)">النموذج ${ORD[m]}</b><small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
+        <div class="prog" style="width:80%"><i style="width:${(d / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
     </div></main>`;
+  document.getElementById('sh').onclick = share;
+  const on = $root.querySelector('.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
 function modelView(key, m) {
@@ -132,7 +135,7 @@ function modelView(key, m) {
   m = +m; setTitle(`النموذج ${ORD[m]}`);
   const R = results();
   const us = s.units.filter(u => u.model === m);
-  $root.innerHTML = bar(`النموذج ${ORD[m]}`, `${s.subject} · ${s.grade}`, `#/s/${key}`) + `<main>
+  $root.innerHTML = bar(`النموذج ${ORD[m]}`, `${s.subject} · ${s.grade}`, `#/home/${key}`) + `<main>
     <div class="h2">الأسئلة</div>
     <div class="grid">${us.map((u, i) => `<a class="card qitem" href="#/q/${u.id}">
       <div class="num">${AR(i + 1)}</div>
@@ -264,11 +267,11 @@ function showModel(u, peek) {
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/');
-  if (!h) return store.get('hb-started') ? home() : landing();
+  if (!h) return landing();
   store.set('hb-started', true);
-  if (p[0] === 'home') return home();
+  if (p[0] === 'home') return home(p[1]);
   if (p[0] === 's' && p[2] === 'm') return modelView(p[1], p[3]);
-  if (p[0] === 's') return setView(p[1]);
+  if (p[0] === 's') return home(p[1]);
   if (p[0] === 'q') return question(decodeURIComponent(p[1] || ''));
   home();
 }
