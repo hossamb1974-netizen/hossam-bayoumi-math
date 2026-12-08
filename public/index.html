@@ -12,11 +12,18 @@
 <meta name="apple-mobile-web-app-title" content="تطبيق YES">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
-<link rel="apple-touch-icon" href="img/icon-512.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/Zain-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="splash" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#123a6e,#071a33 70%);transition:opacity .45s">
+  <div style="text-align:center">
+    <img src="img/logo-circle.png" alt="تطبيق YES · أ. حسام بيومي" style="width:min(62vw,280px);height:auto;animation:spl 1.6s ease-in-out infinite">
+    <div style="margin-top:14px;color:#f2b93b;font:700 16px system-ui,sans-serif;letter-spacing:.5px">اختبارات · مراجعات · تصحيح · دعم فوري</div>
+  </div>
+  <style>@keyframes spl{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(98,195,238,0))}50%{transform:scale(1.04);filter:drop-shadow(0 0 24px rgba(98,195,238,.55))}}</style>
+</div>
 <div id="root"></div>
 <script src="app.js"></script>
 </body>

@@ -410,9 +410,11 @@ function route() {
 }
 
 (async function init() {
+  const t0 = Date.now();
+  const hideSplash = () => { const sp = document.getElementById('splash'); if (!sp) return; setTimeout(() => { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }, Math.max(0, 1300 - (Date.now() - t0))); };
   $root.innerHTML = `<div class="loading" style="min-height:100dvh;justify-content:center"><div class="spin"></div></div>`;
   try { CAT = await (await fetch('data/catalog.json')).json(); }
-  catch { $root.innerHTML = `<main><div class="err">تعذّر تحميل البيانات. تأكد من الإنترنت ثم أعد فتح البرنامج.</div></main>`; return; }
+  catch { $root.innerHTML = `<main><div class="err">تعذّر تحميل البيانات. تأكد من الإنترنت ثم أعد فتح البرنامج.</div></main>`; hideSplash(); return; }
   CAT.sets.forEach(s => s.units.forEach(u => { u.set = s; BYID[u.id] = u; }));
   // QR links look like  https://site/?q=g10-m1-02
   const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
@@ -421,5 +423,6 @@ function route() {
   if (user()) track('visit');
   addEventListener('hashchange', route);
   route();
+  hideSplash();
 })();
 })();
