@@ -173,7 +173,9 @@ function register(next) {
     track('register');
     const key = { 'العاشر': 'g10', 'الحادي عشر علمي': 'g11s', 'الحادي عشر أدبي': 'g11a', 'الثاني عشر علمي': 'g12s', 'الثاني عشر أدبي': 'g12a' }[grade];
     if (key && !store.get('hb-tab')) store.set('hb-tab', key);
-    location.hash = next || '#/home';
+    const target = next && !/^#\/?(register)?$/.test(next) ? next : '#/home';
+    store.set('hb-next', null);
+    if (location.hash === target) route(); else location.hash = target;
   };
 }
 
