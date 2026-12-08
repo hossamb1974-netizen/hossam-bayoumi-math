@@ -1,0 +1,28 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[functions.grade]
+  included_files = ["public/data/**"]
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/data/catalog.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Short QR links: /Q/G10-M1-02  ->  /?q=G10-M1-02
+[[redirects]]
+  from = "/Q/*"
+  to = "/?q=:splat"
+  status = 302
+[[redirects]]
+  from = "/q/*"
+  to = "/?q=:splat"
+  status = 302
