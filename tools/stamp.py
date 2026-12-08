@@ -58,7 +58,7 @@ def run(key):
         if us:
             a=np.asarray(doc[i].render(scale=sc).to_pil().convert('L'))
             mb=[float(v) for v in page.mediabox]; pw,ph=mb[2]-mb[0],mb[3]-mb[1]
-            buf=io.BytesIO(); c=canvas.Canvas(buf,pagesize=(pw,ph))
+            buf=io.BytesIO(); c=canvas.Canvas(buf,pagesize=(pw,ph)); links=[]
             for u in us:
                 url=f"{BASE}/Q/{u['id']}".upper()
                 done=False
@@ -68,11 +68,18 @@ def run(key):
                     if pos:
                         x,y=pos
                         draw_stamp(c,url,W,x,y,ph)
+                        links.append((x, ph-y-h, x+W, ph-y, f"{BASE}/?q={u['id']}"))
                         done=True; break
                 if not done: miss.append(u['id'])
             c.save(); buf.seek(0)
             ov=pikepdf.open(buf)
             page.add_overlay(ov.pages[0], pikepdf.Rectangle(mb[0],mb[1],mb[2],mb[3]))
+            annots=page.obj.get('/Annots') or pdf.make_indirect(pikepdf.Array())
+            for (x0,y0,x1,y1,url) in links:
+                annots.append(pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Annot, Subtype=pikepdf.Name.Link,
+                    Rect=[float(mb[0]+x0),float(mb[1]+y0),float(mb[0]+x1),float(mb[1]+y1)], Border=[0,0,0],
+                    A=pikepdf.Dictionary(S=pikepdf.Name.URI, URI=pikepdf.String(url)))))
+            page.obj['/Annots']=annots
     out=os.path.join(os.environ.get('OUT_DIR','.'),f'{name}.pdf')
     pdf.save(out, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
     print(key,'stamped',len(units)-len(miss),'/',len(units),'missing',miss)
