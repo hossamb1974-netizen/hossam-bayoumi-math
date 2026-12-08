@@ -3,7 +3,8 @@
 'use strict';
 const API = '/api/grade';
 const MAX_PHOTOS = 3;
-const ORD = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
+const ORD = ['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'];
+const ORDM = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const $root = document.getElementById('root');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -161,7 +162,7 @@ function home(key, section) {
   const first = (u.name || '').split(' ')[0];
   const models = s ? [...new Set(s.units.map(x => x.model))] : [];
   const done = s ? s.units.filter(x => R[x.id]).length : 0;
-  const unitWord = section === 'review' ? 'الجزء' : 'النموذج';
+  const unitWord = section === 'review' ? 'الوحدة' : 'النموذج';
   $root.innerHTML = `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
       <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : 'نماذج الاختبارات المحلولة'}</b><small>الفصل الدراسي الأول</small></div>
@@ -177,7 +178,7 @@ function home(key, section) {
     <div class="grid models">${models.map(m => {
       const us = s.units.filter(x => x.model === m), d = us.filter(x => R[x.id]).length;
       return `<a class="card model" href="#/s/${key}/m/${m}"><div class="ic">${AR(m)}</div>
-        <b style="color:var(--navy)">${unitWord} ${ORD[m]}</b><small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
+        <b style="color:var(--navy)">${unitWord} ${(section === 'review' ? ORD : ORDM)[m] || AR(m)}</b>${s.models && s.models[m] ? `<small class="uname">${esc(s.models[m])}</small>` : ''}<small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
         <div class="prog" style="width:80%"><i style="width:${(d / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
     </div>`}</main>`;
   document.getElementById('sh').onclick = share;
@@ -186,10 +187,10 @@ function home(key, section) {
 
 function modelView(key, m) {
   const s = CAT.sets.find(x => x.key === key); if (!s) return home();
-  m = +m; setTitle(`النموذج ${ORD[m]}`);
+  m = +m; setTitle(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`);
   const R = results();
   const us = s.units.filter(u => u.model === m);
-  $root.innerHTML = bar(`${s.section === 'review' ? 'الجزء' : 'النموذج'} ${ORD[m]}`, `${s.subject} · ${s.grade}`, `#/${s.section === 'review' ? 'review' : 'home'}/${key}`) + `<main>
+  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : ''}`, `#/${s.section === 'review' ? 'review' : 'home'}/${key}`) + `<main>
     <div class="h2">الأسئلة</div>
     <div class="grid">${us.map((u, i) => `<a class="card qitem" href="#/q/${u.id}">
       <div class="num">${AR(i + 1)}</div>
@@ -206,7 +207,7 @@ function question(id) {
   const prev = list[i - 1], next = list[i + 1];
   setTitle(u.title);
   const R = results()[id];
-  $root.innerHTML = bar(u.title, `${s.grade} · النموذج ${ORD[u.model]}`, `#/s/${s.key}/m/${u.model}`) + `<main>
+  $root.innerHTML = bar(u.title, `${s.grade} · ${s.section === 'review' ? (s.models && s.models[u.model] || 'المراجعة') : 'النموذج ' + ORDM[u.model]}`, `#/s/${s.key}/m/${u.model}`) + `<main>
     <div class="qhead"><span class="tag">${esc(u.title)}</span>
       ${u.marks ? `<span class="mk">الدرجة الكاملة: ${AR(u.marks)}</span>` : ''}${R ? badge(R) : ''}</div>
     <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}" style="max-width:${Math.round(u.qw / 1.5)}px"></div>

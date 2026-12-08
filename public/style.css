@@ -181,3 +181,4 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .reg input:focus,.reg select:focus{outline:none;border-color:var(--gold)}
 .reg .err{margin:0}
 .regnote{margin:0;text-align:center;color:var(--muted);font-size:14px}
+.uname{color:var(--navy2);font-size:14px;line-height:1.3;display:block;min-height:2.6em}
