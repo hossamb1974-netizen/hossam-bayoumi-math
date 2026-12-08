@@ -10,7 +10,7 @@ export default async (req) => {
   const d = today();
   const week = new Date(Date.now() + 3 * 3600e3 - 6 * 864e5).toISOString().slice(0, 10);
   const students = list.map(s => ({
-    name: s.name || '', email: s.email, grade: s.grade || '', created: s.created, lastSeen: s.lastSeen,
+    name: s.name || '', grade: s.grade || '', created: s.created, lastSeen: s.lastSeen,
     visits: s.visits || 0, gradings: s.gradings || 0, activeDays: (s.days || []).length,
     avg: (s.history || []).length ? Math.round(s.history.reduce((a, h) => a + (h.max ? h.score / h.max : 0), 0) / s.history.length * 100) : null
   })).sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)));

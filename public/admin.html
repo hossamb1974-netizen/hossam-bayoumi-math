@@ -83,29 +83,29 @@
       </div>
       <div class="h2">الطلاب</div>
       <div class="tools">
-        <input id="q" placeholder="بحث بالاسم أو الإيميل">
+        <input id="q" placeholder="بحث بالاسم">
         <select id="g"><option value="">كل الصفوف</option>${grades.map(g => `<option>${esc(g)}</option>`).join('')}</select>
         <button class="btn btn-gold" id="csv">تنزيل Excel (CSV)</button>
         <button class="btn btn-ghost" id="ref">تحديث</button>
       </div>
       <div class="tbl"><table><thead><tr>
-        <th data-k="name">الاسم</th><th data-k="email">الإيميل</th><th data-k="grade">الصف</th>
+        <th data-k="name">الاسم</th><th data-k="grade">الصف</th>
         <th data-k="lastSeen">آخر دخول</th><th data-k="activeDays">أيام الدخول</th><th data-k="gradings">مرات التصحيح</th><th data-k="avg">متوسط الدرجات</th><th data-k="created">تاريخ التسجيل</th>
       </tr></thead><tbody id="tb"></tbody></table></div>`;
     const draw = () => {
       const q = document.getElementById('q').value.trim().toLowerCase(), g = document.getElementById('g').value;
-      const rows = DATA.students.filter(s => (!g || s.grade === g) && (!q || (s.name + ' ' + s.email).toLowerCase().includes(q)))
+      const rows = DATA.students.filter(s => (!g || s.grade === g) && (!q || (s.name || '').toLowerCase().includes(q)))
         .sort((a, b) => { const x = a[sortK] ?? '', y = b[sortK] ?? ''; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
-      document.getElementById('tb').innerHTML = rows.map(s => `<tr><td>${esc(s.name)}</td><td class="e">${esc(s.email)}</td><td>${esc(s.grade)}</td>
+      document.getElementById('tb').innerHTML = rows.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.grade)}</td>
         <td>${fmtD(s.lastSeen)}</td><td>${s.activeDays}</td><td>${s.gradings}</td><td>${s.avg == null ? '—' : s.avg + '٪'}</td><td>${fmtD(s.created)}</td></tr>`).join('')
-        || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا يوجد طلاب</td></tr>';
+        || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا يوجد طلاب</td></tr>';
     };
     d.querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : -1; sortK = k; draw(); });
     document.getElementById('q').oninput = draw; document.getElementById('g').onchange = draw;
     document.getElementById('ref').onclick = async () => { DATA = await load(localStorage.getItem(pwKey) || document.getElementById('pw').value); render(); };
     document.getElementById('csv').onclick = () => {
-      const head = ['الاسم','الإيميل','الصف','آخر دخول','أيام الدخول','عدد الزيارات','مرات التصحيح','متوسط الدرجات %','تاريخ التسجيل'];
-      const lines = [head, ...DATA.students.map(s => [s.name, s.email, s.grade, s.lastSeen, s.activeDays, s.visits, s.gradings, s.avg ?? '', s.created])]
+      const head = ['الاسم','الصف','آخر دخول','أيام الدخول','عدد الزيارات','مرات التصحيح','متوسط الدرجات %','تاريخ التسجيل'];
+      const lines = [head, ...DATA.students.map(s => [s.name, s.grade, s.lastSeen, s.activeDays, s.visits, s.gradings, s.avg ?? '', s.created])]
         .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'students.csv'; a.click();

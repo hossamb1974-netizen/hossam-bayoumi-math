@@ -12,11 +12,16 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 let CAT = null, BYID = {}, installEvt = null;
-const user = () => store.get('hb-user', null);
+const user = () => { const u = store.get('hb-user', null); return u && u.name ? u : null; };
+function sid() {
+  let id = store.get('hb-sid');
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12)).toLowerCase(); store.set('hb-sid', id); }
+  return id;
+}
 function track(type, extra) {
   const u = user(); if (!u) return Promise.resolve();
   return fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type, email: u.email, name: u.name, grade: u.grade, ...(extra || {}) }) }).catch(() => {});
+    body: JSON.stringify({ type, id: sid(), name: u.name, grade: u.grade, ...(extra || {}) }) }).catch(() => {});
 }
 let photos = [];            // data URLs for the current question
 let current = null;         // current question id
@@ -118,10 +123,9 @@ function register(next) {
   $root.innerHTML = `<div class="cover"><div class="blob"></div><div class="arc a1"></div>
     <div class="cv-in" style="justify-content:center">
       <div class="cv-photo" style="width:110px;height:140px"><img src="img/teacher.jpg" alt=""></div>
-      <h2 class="cv-bar" style="margin-top:16px">${u.email ? 'تعديل بياناتك' : 'سجّل دخولك'}</h2>
+      <h2 class="cv-bar" style="margin-top:16px">${u.name ? 'تعديل بياناتك' : 'أهلاً بك'}</h2>
       <form class="reg" id="reg" novalidate>
-        <label>الاسم الثلاثي<input name="name" autocomplete="name" required minlength="3" value="${esc(u.name || '')}" placeholder="مثال: محمد أحمد علي"></label>
-        <label>الإيميل<input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required value="${esc(u.email || '')}" placeholder="name@gmail.com"></label>
+        <label>اسمك<input name="name" autocomplete="given-name" required value="${esc(u.name || '')}" placeholder="اكتب اسمك"></label>
         <label>الصف<select name="grade" required><option value="">اختر صفك</option>${GRADES.map(g => `<option${u.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
         <div class="err hidden" id="regerr"></div>
         <button class="btn btn-navy" type="submit" id="regbtn">دخول ▶</button>
@@ -130,19 +134,13 @@ function register(next) {
     </div></div>`;
   document.getElementById('reg').onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(e.target), name = f.get('name').trim(), email = f.get('email').trim().toLowerCase(), grade = f.get('grade');
+    const f = new FormData(e.target), name = f.get('name').trim().slice(0, 60), grade = f.get('grade');
     const err = document.getElementById('regerr'), btn = document.getElementById('regbtn');
     const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
-    if (name.split(/\s+/).length < 2) return fail('اكتب اسمك الثلاثي.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('اكتب إيميل صحيح.');
+    if (!name) return fail('اكتب اسمك.');
     if (!grade) return fail('اختر صفك.');
-    btn.disabled = true; btn.textContent = 'جاري الدخول…';
-    try {
-      const r = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'register', name, email, grade }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok && j.error) { btn.disabled = false; btn.textContent = 'دخول ▶'; return fail(j.error); }
-    } catch { /* offline: keep going, will sync on next visit */ }
-    store.set('hb-user', { name, email, grade });
+    store.set('hb-user', { name, grade });
+    track('register');
     const key = { 'العاشر': 'g10', 'الحادي عشر علمي': 'g11s', 'الحادي عشر أدبي': 'g11a', 'الثاني عشر علمي': 'g12s', 'الثاني عشر أدبي': 'g12a' }[grade];
     if (key && !store.get('hb-tab')) store.set('hb-tab', key);
     location.hash = next || '#/home';
@@ -276,7 +274,7 @@ async function grade(u) {
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 120000);
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ id: u.id, email: (user() || {}).email, images: photos.map(p => p.split(',')[1]) }) });
+      body: JSON.stringify({ id: u.id, sid: sid(), images: photos.map(p => p.split(',')[1]) }) });
     clearTimeout(to);
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.error) throw new Error(j.error || 'تعذّر التصحيح الآن، حاول مرة أخرى.');

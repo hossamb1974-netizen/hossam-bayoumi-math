@@ -4,7 +4,7 @@
 //   CLAUDE_MODEL       (optional)  default: claude-sonnet-5-5
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { upsertStudent, cleanEmail, validEmail } from '../lib/students.mjs';
+import { upsertStudent, cleanId, validId } from '../lib/students.mjs';
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const MAX_PHOTOS = 3;
@@ -96,7 +96,7 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({ error: 'طلب غير صالح' }, 400); }
   const { id, images } = body || {};
-  const email = cleanEmail(body && body.email);
+  const sid = cleanId(body && body.sid);
   if (typeof id !== 'string' || !Array.isArray(images) || !images.length || images.length > MAX_PHOTOS)
     return json({ error: 'أرسل من صورة إلى ثلاث صور للحل.' }, 400);
   if (images.some(b => typeof b !== 'string' || b.length > MAX_B64 || !/^[A-Za-z0-9+/=]+$/.test(b.slice(0, 200))))
@@ -155,8 +155,8 @@ export default async (req) => {
   let verdict = g.verdict;
   if (verdict !== 'unreadable' && verdict !== 'off_topic') verdict = score >= max ? 'correct' : score > 0 ? 'partial' : 'wrong';
   else score = 0;
-  if (validEmail(email)) {
-    try { await upsertStudent(email, { result: { id, score, max } }, 'grade'); } catch (e) { console.error('save grade failed', e); }
+  if (validId(sid)) {
+    try { await upsertStudent(sid, { result: { id, score, max } }, 'grade'); } catch (e) { console.error('save grade failed', e); }
   }
   return json({
     id, max, score, verdict,
