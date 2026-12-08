@@ -276,3 +276,4 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .wel-steps span{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;box-shadow:0 2px 0 #0b3a7a}
 .wel-wish{background:linear-gradient(135deg,rgba(242,185,59,.18),rgba(98,195,238,.12));border:1px solid rgba(242,185,59,.5);box-shadow:none}
 .cover .cv-bar{margin-top:16px}
+.quota{margin-top:8px;font-size:14px;color:var(--muted)}.quota b{color:var(--navy)}.quota.out{color:var(--red);font-weight:700}

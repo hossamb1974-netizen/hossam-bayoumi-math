@@ -4,7 +4,16 @@
 //   CLAUDE_MODEL       (optional)  default: claude-sonnet-5-5
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { upsertStudent, cleanId, validId } from '../lib/students.mjs';
+import { upsertStudent, cleanId, validId, today } from '../lib/students.mjs';
+import { getStore } from '@netlify/blobs';
+
+// Daily limits (change from Netlify → Environment variables, then redeploy)
+const DAILY_LIMIT = Math.max(1, Number(process.env.DAILY_LIMIT) || 5);       // per student device
+const IP_DAILY_LIMIT = Math.max(DAILY_LIMIT, Number(process.env.IP_DAILY_LIMIT) || 60); // per network, to stop abuse
+const quota = () => getStore({ name: 'quota', consistency: 'strong' });
+async function used(key) { return Number(await quota().get(key).catch(() => 0)) || 0; }
+async function bump(key) { const q = quota(); const n = (Number(await q.get(key).catch(() => 0)) || 0) + 1; await q.set(key, String(n)); return n; }
+const ipOf = req => (req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || '').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '');
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const MAX_PHOTOS = 3;
@@ -89,6 +98,12 @@ Write summary, steps and tip in clear, simple, encouraging Modern Standard Arabi
 }
 
 export default async (req) => {
+  if (req.method === 'GET') {
+    const sidq = cleanId(new URL(req.url).searchParams.get('sid'));
+    if (!validId(sidq)) return json({ limit: DAILY_LIMIT, left: DAILY_LIMIT });
+    const n = await used(`${today()}/s/${sidq}`);
+    return json({ limit: DAILY_LIMIT, left: Math.max(0, DAILY_LIMIT - n) });
+  }
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'التصحيح غير مفعّل بعد (مفتاح الخدمة غير مضبوط).' }, 500);
   const origin = new URL(req.url).origin;
@@ -102,8 +117,14 @@ export default async (req) => {
   if (images.some(b => typeof b !== 'string' || b.length > MAX_B64 || !/^[A-Za-z0-9+/=]+$/.test(b.slice(0, 200))))
     return json({ error: 'الصورة كبيرة جداً أو غير صالحة.' }, 400);
 
+  if (!validId(sid)) return json({ error: 'سجّل دخولك أولاً ثم حاول مرة أخرى.' }, 400);
   const u = await getUnit(id, origin).catch(() => null);
   if (!u) return json({ error: 'السؤال غير موجود.' }, 404);
+
+  const d = today(), sKey = `${d}/s/${sid}`, ip = ipOf(req), iKey = `${d}/ip/${ip}`;
+  const [sUsed, iUsed] = await Promise.all([used(sKey), ip ? used(iKey) : 0]);
+  if (sUsed >= DAILY_LIMIT) return json({ error: `وصلت للحد اليومي (${DAILY_LIMIT} تصحيحات). تقدر تصحح تاني بكرة، وفي الأثناء استخدم الإجابة النموذجية والأسئلة الموضوعية.`, left: 0, limit: DAILY_LIMIT }, 429);
+  if (ip && iUsed >= IP_DAILY_LIMIT) return json({ error: 'تم الوصول للحد اليومي للتصحيح من هذه الشبكة. حاول مرة أخرى بكرة.', left: 0, limit: DAILY_LIMIT }, 429);
 
   let qImg, aImgs;
   try {
@@ -141,6 +162,8 @@ export default async (req) => {
     return json({ error: busy ? 'الضغط كبير على خدمة التصحيح الآن، حاول بعد دقيقة.' : 'تعذّر التصحيح الآن، حاول مرة أخرى.' }, 502);
   }
   const data = await r.json();
+  let left = DAILY_LIMIT - sUsed - 1;
+  try { const n = await bump(sKey); left = DAILY_LIMIT - n; if (ip) await bump(iKey); } catch (e) { console.error('quota', e); }
   const tu = (data.content || []).find(c => c.type === 'tool_use' && c.name === 'report_grade');
   let g = tu && tu.input;
   if (!g) { // fallback: the model answered with JSON text instead of calling the tool
@@ -159,7 +182,7 @@ export default async (req) => {
     try { await upsertStudent(sid, { result: { id, score, max } }, 'grade'); } catch (e) { console.error('save grade failed', e); }
   }
   return json({
-    id, max, score, verdict,
+    id, max, score, verdict, left: Math.max(0, left), limit: DAILY_LIMIT,
     summary: String(g.summary || '').slice(0, 600),
     steps: (Array.isArray(g.steps) ? g.steps : []).slice(0, 8).map(s => ({
       ok: !!s.ok, text: String(s.text || '').slice(0, 300), points: s.points == null ? null : Number(s.points)

@@ -253,6 +253,7 @@ function question(id) {
         <label class="btn btn-ghost">🖼 من الصور<input type="file" accept="image/*" multiple hidden id="gal"></label>
       </div>
       <button class="btn btn-gold" id="grade" style="width:100%;margin-top:10px" disabled>✔ صحّح حلّي</button>
+      <div class="quota" id="quota"></div>
     </div>
     <div id="out"></div>
     <button class="peek" id="peek">عرض الإجابة النموذجية بدون تصحيح</button>
@@ -277,9 +278,21 @@ function question(id) {
   };
   drawThumbs();
   if (u.obj) loadObjective(u);
+  showQuota();
   scrollTo(0, 0);
 }
 
+let QUOTA = null;
+function drawQuota() {
+  const q = document.getElementById('quota'); if (!q || !QUOTA) return;
+  q.innerHTML = QUOTA.left > 0 ? `متبقي لك اليوم: <b>${AR(QUOTA.left)}</b> من ${AR(QUOTA.limit)} تصحيحات بالكاميرا`
+    : `خلصت تصحيحات النهارده (${AR(QUOTA.limit)}). تقدر تصحح تاني بكرة، وتقدر دلوقتي تشوف الإجابة النموذجية.`;
+  q.classList.toggle('out', QUOTA.left <= 0);
+}
+async function showQuota() {
+  if (!QUOTA) { try { const j = await (await fetch('/api/grade?sid=' + encodeURIComponent(sid()))).json(); if (j && j.limit) QUOTA = j; } catch { return; } }
+  drawQuota();
+}
 const objCache = {};
 async function loadObjective(u) {
   const box = document.getElementById('objitems'); if (!box) return;
@@ -333,10 +346,10 @@ async function compress(file) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch { bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
-  const M = 1600, k = Math.min(1, M / Math.max(bmp.width, bmp.height));
+  const M = 1280, k = Math.min(1, M / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.82);
+  return c.toDataURL('image/jpeg', 0.75);
 }
 
 async function grade(u) {
@@ -350,6 +363,7 @@ async function grade(u) {
       body: JSON.stringify({ id: u.id, sid: sid(), images: photos.map(p => p.split(',')[1]) }) });
     clearTimeout(to);
     const j = await r.json().catch(() => ({}));
+    if (j.left != null) { QUOTA = { left: j.left, limit: j.limit }; drawQuota(); }
     if (!r.ok || j.error) throw new Error(j.error || 'تعذّر التصحيح الآن، حاول مرة أخرى.');
     const all = results(); all[u.id] = { score: j.score, max: j.max, t: Date.now() }; store.set('hb-results', all);
     out.innerHTML = renderResult(j);
