@@ -27,12 +27,14 @@
   th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
   th{background:var(--cream);color:var(--navy);position:sticky;top:0;cursor:pointer}
   td.e{direction:ltr;text-align:left;color:var(--muted)}
+  .gbars{display:grid;gap:8px}.gbars div{display:grid;grid-template-columns:130px 1fr 40px;align-items:center;gap:8px;font-size:15px}.gbars i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--blue2),var(--blue));min-width:4px}.gbars b{color:var(--navy)}
+  .logout{background:none;color:var(--muted);text-decoration:underline;font-size:14px}
   .login{max-width:380px;margin:40px auto;display:grid;gap:12px;text-align:center}
   .login input{font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1.5px solid var(--line);text-align:center}
 </style>
 </head>
 <body>
-<header class="bar"><div class="t"><b>لوحة المدرس</b><small>إحصائيات الطلاب · تطبيق YES</small></div><a class="iconbtn" href="./" aria-label="التطبيق">⌂</a></header>
+<header class="bar"><div class="t"><b>لوحة المدرس</b><small>إحصائيات الطلاب · تطبيق YES</small></div><a class="iconbtn" href="./#/home" aria-label="التطبيق">⌂</a></header>
 <main id="m" style="max-width:1000px">
   <form class="login" id="login">
     <img src="img/teacher.jpg" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:center 20%;margin:0 auto;border:3px solid var(--gold)">
@@ -77,6 +79,9 @@
         <div class="stat"><small>دخلوا آخر ٧ أيام</small><b>${t.week}</b></div>
         <div class="stat"><small>عمليات التصحيح</small><b>${t.gradings}</b></div>
       </div>
+      <div class="chart"><div class="h2" style="margin:0 0 8px">الطلاب حسب الصف</div>
+        <div class="gbars">${grades.map(g => { const n = DATA.students.filter(s => s.grade === g).length; return `<div><span>${esc(g)}</span><i style="width:${n / Math.max(1, t.students) * 100}%"></i><b>${n}</b></div>`; }).join('') || '<p style="color:var(--muted)">لا يوجد طلاب بعد.</p>'}</div>
+      </div>
       <div class="chart"><div class="h2" style="margin:0 0 8px">عدد الطلاب اللي دخلوا كل يوم (آخر ٣٠ يوم)</div>
         ${DATA.perDay.length ? `<div class="bars">${DATA.perDay.map(([day, n]) => `<i style="height:${n / max * 100}%" data-t="${day}: ${n}"></i>`).join('')}</div>
         <div class="axis"><span>${DATA.perDay[0][0]}</span><span>${DATA.perDay[DATA.perDay.length - 1][0]}</span></div>` : '<p style="color:var(--muted)">لا يوجد دخول بعد.</p>'}
@@ -87,6 +92,7 @@
         <select id="g"><option value="">كل الصفوف</option>${grades.map(g => `<option>${esc(g)}</option>`).join('')}</select>
         <button class="btn btn-gold" id="csv">تنزيل Excel (CSV)</button>
         <button class="btn btn-ghost" id="ref">تحديث</button>
+        <button class="logout" id="out">خروج من هذا الجهاز</button>
       </div>
       <div class="tbl"><table><thead><tr>
         <th data-k="name">الاسم</th><th data-k="grade">الصف</th>
@@ -110,6 +116,7 @@
       const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'students.csv'; a.click();
     };
+    document.getElementById('out').onclick = () => { localStorage.removeItem(pwKey); location.href = './'; };
     draw();
   }
   document.getElementById('login').onsubmit = e => { e.preventDefault(); go(document.getElementById('pw').value, document.getElementById('keep').checked); };

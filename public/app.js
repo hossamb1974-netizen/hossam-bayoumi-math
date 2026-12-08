@@ -13,6 +13,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 let CAT = null, BYID = {}, installEvt = null;
+const isTeacher = () => { try { return !!localStorage.getItem('hb-admin'); } catch { return false; } };
 const user = () => { const u = store.get('hb-user', null); return u && u.name ? u : null; };
 function sid() {
   let id = store.get('hb-sid');
@@ -110,6 +111,10 @@ function landing() {
       <button class="btn btn-navy" data-close style="width:100%">تمام</button>`);
   };
   document.getElementById('share').onclick = share;
+  // hidden teacher entry: tap the teacher's photo 5 times quickly
+  let taps = 0, tt;
+  const ph = $root.querySelector('.cv-photo');
+  if (ph) ph.onclick = () => { taps++; clearTimeout(tt); tt = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; location.href = 'admin.html'; } };
 }
 async function share() {
   const url = location.origin + location.pathname;
@@ -197,6 +202,7 @@ function home(key, section) {
   $root.innerHTML = `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
       <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>تطبيق YES · الفصل الدراسي الأول</small></div>
+      ${isTeacher() ? '<a class="iconbtn" href="admin.html" aria-label="الإحصائيات" title="الإحصائيات">📊</a>' : ''}
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
     </header><main>
     <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>اختر القسم والصف، أو امسح كود أي سؤال</small></div>
