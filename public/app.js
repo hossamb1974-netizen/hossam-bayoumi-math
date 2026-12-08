@@ -212,6 +212,9 @@ function question(id) {
       ${u.marks ? `<span class="mk">الدرجة الكاملة: ${AR(u.marks)}</span>` : ''}${R ? badge(R) : ''}</div>
     <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}" style="max-width:${Math.round(u.qw / 1.5)}px"></div>
 
+    ${u.obj ? `<section class="objbox"><div class="h2" style="margin:0 0 6px">اختر الإجابة</div>
+      <p class="objhint">اضغط على اختيارك وستعرف فوراً إن كان صحيحاً ولماذا.</p><div id="objitems"><div class="loading"><div class="spin"></div>جاري التجهيز…</div></div></section>
+      <div class="or"><span>أو حل في ورقتك وصوّر الحل</span></div>` : ''}
     <div class="step"><span class="n">١</span><div><b>حل السؤال في ورقتك</b><p>اكتب خطوات الحل كاملة وبخط واضح.</p></div></div>
     <div class="step"><span class="n">٢</span><div><b>صوّر حلك وارفعه</b><p>صورة واضحة من فوق، في إضاءة جيدة (حتى ${AR(MAX_PHOTOS)} صور).</p></div></div>
     <div class="uploader">
@@ -244,7 +247,47 @@ function question(id) {
     sh.querySelector('#yes').onclick = () => { sh.remove(); showModel(u, true); };
   };
   drawThumbs();
+  if (u.obj) loadObjective(u);
   scrollTo(0, 0);
+}
+
+const objCache = {};
+async function loadObjective(u) {
+  const box = document.getElementById('objitems'); if (!box) return;
+  let k = objCache[u.id];
+  if (!k) {
+    try {
+      const r = await fetch('/api/objective?id=' + encodeURIComponent(u.id));
+      k = await r.json();
+      if (!r.ok || k.error) throw new Error(k.error || 'err');
+      objCache[u.id] = k;
+    } catch (e) {
+      if (current !== u.id) return;
+      box.innerHTML = `<div class="err">تعذّر تجهيز الاختيارات${navigator.onLine === false ? ' (أنت غير متصل بالإنترنت)' : ''}. <button class="btn btn-ghost" id="objretry" style="display:inline-flex;padding:4px 12px;font-size:15px">حاول مرة أخرى</button></div>`;
+      document.getElementById('objretry').onclick = () => { box.innerHTML = '<div class="loading"><div class="spin"></div>جاري التجهيز…</div>'; loadObjective(u); };
+      return;
+    }
+  }
+  if (current !== u.id) return;
+  const many = k.items.length > 1, picked = {};
+  box.innerHTML = k.items.map((it, i) => `<div class="oitem" data-i="${i}">
+      ${many ? `<span class="onum">${AR(it.n || i + 1)}</span>` : ''}
+      <div class="opts ${it.kind}">${it.options.map(o => `<button class="opt" data-o="${esc(o)}">${it.kind === 'tf' ? (o === 'صحيحة' ? '✓ صحيحة' : '✗ خاطئة') : esc(o)}</button>`).join('')}</div>
+      <div class="why hidden"></div></div>`).join('') + `<div class="osum hidden" id="osum"></div>`;
+  box.querySelectorAll('.oitem').forEach(el => el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const i = +el.dataset.i, it = k.items[i]; if (picked[i] != null) return;
+    const ok = b.dataset.o === it.answer; picked[i] = ok;
+    el.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.o === it.answer) x.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    const w = el.querySelector('.why'); w.classList.remove('hidden');
+    w.innerHTML = `<b class="${ok ? 'tok' : 'tno'}">${ok ? 'إجابة صحيحة ✔' : 'إجابة خاطئة ✘'}</b>${ok ? '' : ` — الصحيح: <b>${esc(it.answer)}</b>`}${it.why ? `<div>${esc(it.why)}</div>` : ''}`;
+    if (Object.keys(picked).length === k.items.length) {
+      const score = Object.values(picked).filter(Boolean).length, max = k.items.length;
+      const all = results(); all[u.id] = { score, max, t: Date.now() }; store.set('hb-results', all);
+      fetch('/api/objective', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: u.id, sid: sid(), score, max }) }).catch(() => {});
+      if (many) { const sm = document.getElementById('osum'); sm.classList.remove('hidden'); sm.innerHTML = `نتيجتك: <b>${AR(score)} من ${AR(max)}</b>`; }
+    }
+  }));
 }
 
 function drawThumbs() {

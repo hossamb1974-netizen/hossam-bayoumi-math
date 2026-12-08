@@ -10,6 +10,7 @@ for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a', 'rg10', 'rg11s', 'rg11a', 'rg12
     for u in d['units']:
         x = {kk: u[kk] for kk in ['id', 'model', 'title', 'marks', 'q', 'a', 'qw', 'qh']}
         x['as'] = [list(Image.open(p).size) for p in u['a']]
+        if u['title'].startswith(('بند', 'البنود', 'بنود')): x['obj'] = 1
         units.append(x)
     sets.append(dict(key=k, section=d.get('section', 'exams'), subject=d['subject'], grade=d['grade'], models=d.get('models'), units=units))
 json.dump(dict(teacher='أ. حسام بيومي', year='2026-2027', sets=sets), open('data/catalog.json', 'w'), ensure_ascii=False, separators=(',', ':'))
