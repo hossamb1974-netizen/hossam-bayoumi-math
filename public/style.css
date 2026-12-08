@@ -202,3 +202,17 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .osum{margin-top:10px;text-align:center;font-size:18px;color:var(--navy)}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);margin:18px 0 0;font-size:15px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* welcome */
+.wel{gap:12px;text-align:right;align-items:stretch}
+.wel-head{display:flex;align-items:center;gap:14px;margin-top:8px}
+.wel-hi{font-family:"Display",serif;font-size:34px;color:#14532d;line-height:1.2}
+.wel-sub{color:var(--navy2);font-weight:700;font-size:16px}
+.wel-msg{margin:0;background:#fff;border:1.5px solid #d6ecd9;border-radius:16px;padding:12px 14px;font-size:17px;color:var(--ink)}
+.wel-steps{display:grid;gap:8px}
+.wel-steps>div{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:10px 12px;border:1.5px solid var(--line)}
+.wel-steps span{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#0b3d23;font-weight:700;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 var(--gold2)}
+.wel-steps p{margin:0;font-size:15px;color:var(--muted)}
+.wel-steps b{display:block;color:var(--navy);font-size:17px}
+.wel-wish{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:18px;padding:14px;font-size:17px;text-align:center;box-shadow:0 4px 0 var(--gold)}
+.wel-sign{font-family:"Messiri",serif;color:var(--gold);font-size:19px;margin-top:4px}

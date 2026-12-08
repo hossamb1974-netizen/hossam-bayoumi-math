@@ -90,7 +90,7 @@ function landing() {
         <div class="cv-photo"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
       </div>
       <div class="cv-actions">
-        <a class="btn btn-navy" href="#/home">ابدأ ▶</a>
+        <a class="btn btn-navy" href="#/welcome">ابدأ ▶</a>
         ${standalone ? '' : `<button class="btn btn-gold" id="install">⬇ تنزيل البرنامج على الموبايل</button>`}
         <button class="btn btn-ghost" id="share">مشاركة التطبيق</button>
       </div>
@@ -117,6 +117,28 @@ async function share() {
 const TABNAME = { g10: 'العاشر', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
 const SECTIONS = [{ id: 'exams', name: 'الاختبارات', route: 'home' }, { id: 'review', name: 'المراجعة النهائية', route: 'review' }];
 const GRADES = ['العاشر', 'الحادي عشر علمي', 'الحادي عشر أدبي', 'الثاني عشر علمي', 'الثاني عشر أدبي'];
+
+function welcome() {
+  setTitle('أهلاً بك');
+  const u = user(), first = u ? u.name.split(' ')[0] : '';
+  $root.innerHTML = `<div class="cover"><div class="blob"></div><div class="arc a1"></div><div class="cube"></div>
+    <div class="cv-in wel">
+      <div class="wel-head">
+        <div class="cv-photo" style="width:96px;height:122px"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
+        <div><div class="wel-hi">${first ? `أهلاً بك يا ${esc(first)}` : 'أهلاً بك'} 👋</div><div class="wel-sub">في برنامج نماذج الاختبارات والمراجعة</div></div>
+      </div>
+      <p class="wel-msg">عزيزي الطالب، صممت لك هذا البرنامج ليكون معك خطوة بخطوة في مذاكرتك، تحل وتصحح لنفسك وتعرف مستواك أولاً بأول.</p>
+      <div class="wel-steps">
+        <div><span>١</span><p><b>اختر السؤال</b>من القسم والصف، أو امسح كود الـ QR الموجود بجانب السؤال في المذكرة.</p></div>
+        <div><span>٢</span><p><b>حلّ في ورقتك</b>اكتب خطوات الحل كاملة وبخط واضح.</p></div>
+        <div><span>٣</span><p><b>صوّر حلك وارفعه</b>وخذ درجتك فوراً مع تصحيح كل خطوة والإجابة النموذجية.</p></div>
+        <div><span>٤</span><p><b>الأسئلة الموضوعية</b>اضغط على اختيارك مباشرة لتعرف إن كان صحيحاً ولماذا.</p></div>
+      </div>
+      <div class="wel-wish">أتمنى لكم جميعاً النجاح والتوفيق، وأن تستفيدوا من البرنامج أقصى استفادة 🌟
+        <div class="wel-sign">أ. حسام بيومي</div></div>
+      <a class="btn btn-navy" href="#/home" style="width:100%;margin-top:14px">يلا نبدأ ▶</a>
+    </div></div>`;
+}
 
 function register(next) {
   setTitle('تسجيل الدخول');
@@ -367,6 +389,7 @@ function route() {
   const p = h.split('/');
   if (!h) return landing();
   if (p[0] === 'register') return register(store.get('hb-next'));
+  if (p[0] === 'welcome') return welcome();
   if (!user()) { store.set('hb-next', location.hash); return register(location.hash); }
   store.set('hb-next', null);
   if (p[0] === 'home') return home(p[1], 'exams');
