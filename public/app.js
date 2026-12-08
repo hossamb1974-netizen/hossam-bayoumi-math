@@ -54,7 +54,7 @@ function badge(r) {
   return `<span class="badge ${cls}">${AR(fmt(r.score))} / ${AR(fmt(r.max))}</span>`;
 }
 const fmt = n => (Math.round(n * 2) / 2).toString();
-const setTitle = t => document.title = t ? `${t} · أ. حسام بيومي YES` : 'أ. حسام بيومي YES ✌';
+const setTitle = t => document.title = t ? `${t} · تطبيق YES` : 'تطبيق YES · أ. حسام بيومي';
 
 function bar(title, sub, back) {
   return `<header class="bar">
@@ -65,7 +65,7 @@ function bar(title, sub, back) {
 }
 
 /* ---------------- screens ---------------- */
-const APP = 'أ. حسام بيومي YES';
+const APP = 'تطبيق YES · أ. حسام بيومي';
 const HAND = `<svg class="hand3d" viewBox="0 0 140 160" aria-hidden="true"> <defs> <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#e4f7b8"/><stop offset=".45" stop-color="#9fd651"/><stop offset="1" stop-color="#4f8f1f"/> </linearGradient> <linearGradient id="gf" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#d8f3a0"/><stop offset=".55" stop-color="#97d04a"/><stop offset="1" stop-color="#5b9a26"/> </linearGradient> <linearGradient id="cuff" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#f2b31b"/><stop offset="1" stop-color="#b97d00"/> </linearGradient> <radialGradient id="glow" cx=".5" cy=".5" r=".5"> <stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/> </radialGradient> <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0b3d23" flood-opacity=".35"/></filter> </defs> <circle cx="70" cy="74" r="66" fill="url(#glow)"/> <g filter="url(#sh)" stroke="#0f4f30" stroke-width="3.2" stroke-linejoin="round"> <g transform="rotate(-16 50 92)"> <rect x="38" y="14" width="25" height="86" rx="12.5" fill="url(#gf)"/> <path d="M44 24 q4 -6 10 -2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/> <path d="M41 62 h19" stroke="#2e6d17" stroke-opacity=".35" stroke-width="2" fill="none"/> </g> <g transform="rotate(12 82 92)"> <rect x="70" y="8" width="25" height="92" rx="12.5" fill="url(#gf)"/> <path d="M76 18 q4 -6 10 -2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/> <path d="M73 58 h19" stroke="#2e6d17" stroke-opacity=".35" stroke-width="2" fill="none"/> </g> <rect x="30" y="72" width="82" height="62" rx="28" fill="url(#gl)"/> <rect x="80" y="76" width="34" height="22" rx="11" fill="url(#gf)"/> <rect x="84" y="96" width="30" height="20" rx="10" fill="url(#gf)"/> <path d="M30 104 C 34 88, 66 84, 84 92 C 92 96, 90 108, 80 108 C 64 108, 48 112, 40 120 Z" fill="url(#gf)"/> <path d="M44 98 q16 -8 32 -4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/> <rect x="34" y="126" width="74" height="24" rx="9" fill="url(#cuff)"/> <path d="M38 134 h66" stroke="#fff4c2" stroke-width="3" stroke-linecap="round" fill="none"/> </g> <g fill="#ffd35a" stroke="#b97d00" stroke-width="1.2"> <path class="sp s1" d="M18 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/> <path class="sp s2" d="M120 24 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z"/> <path class="sp s3" d="M124 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/> </g> </svg>`;
 const YES3D = `<svg class="yes3d" viewBox="0 0 160 84" aria-label="YES" direction="ltr"><defs><linearGradient id="yf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#f29a00"/></linearGradient></defs><g transform="rotate(-7 80 46)" direction="ltr" text-anchor="start" font-family="Changa,sans-serif" font-weight="800" font-size="60"><g fill="#0b3d23"><text x="10" y="66" transform="translate(6 7)">YES</text><text x="10" y="66" transform="translate(5 6)">YES</text><text x="10" y="66" transform="translate(4 5)">YES</text></g><g fill="#1c6b40"><text x="10" y="66" transform="translate(3 4)">YES</text><text x="10" y="66" transform="translate(2 3)">YES</text><text x="10" y="66" transform="translate(1 1.5)">YES</text></g><text x="10" y="66" fill="url(#yf)" stroke="#fff" stroke-width="2.5" paint-order="stroke">YES</text></g></svg>`;
 const TG = 'https://t.me/hossambayoumi199';
@@ -80,8 +80,8 @@ function landing() {
     <div class="blob"></div><div class="arc a1"></div><div class="arc a2"></div><div class="cube"></div>
     <div class="cv-in">
       <div class="cv-top"><span class="cv-pill">الفصل الدراسي الأول</span><span class="cv-pill">${esc(CAT.year.split('-').reverse().join('/'))}</span></div>
-      <h1 class="cv-title">الرياضيات</h1>
-      <div class="brandbox">${HAND}<div class="bt"><div class="bn">أ. حسام بيومي</div>${YES3D}</div></div>
+      <h1 class="sr">تطبيق YES — أ. حسام بيومي</h1>
+      <div class="logo"><img src="img/logo.jpg" alt="تطبيق YES — أ. حسام بيومي"></div>
       <div class="cv-sub">اختبارات · مراجعات · تصحيح · دعم فوري</div>
       <div class="cv-note">امسح كود السؤال أو اضغط عليه، حل في ورقتك، ثم صوّر حلك لتعرف درجتك فوراً مع الإجابة النموذجية</div>
       <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
@@ -113,7 +113,7 @@ function landing() {
 }
 async function share() {
   const url = location.origin + location.pathname;
-  try { if (navigator.share) return await navigator.share({ title: 'أ. حسام بيومي YES ✌', text: 'اختبارات · مراجعات · تصحيح · دعم فوري', url }); } catch { return; }
+  try { if (navigator.share) return await navigator.share({ title: 'تطبيق YES · أ. حسام بيومي', text: 'اختبارات · مراجعات · تصحيح · دعم فوري', url }); } catch { return; }
   try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch { toast(url); }
 }
 
@@ -132,7 +132,7 @@ function welcome() {
     <div class="cv-in wel">
       <div class="wel-head">
         <div class="cv-photo" style="width:96px;height:122px"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
-        <div><div class="wel-hi">${first ? `أهلاً بك يا ${esc(first)}` : 'أهلاً بك'} 👋</div><div class="wel-sub">في برنامج «${APP}» ✌</div></div>
+        <div><div class="wel-hi">${first ? `أهلاً بك يا ${esc(first)}` : 'أهلاً بك'} 👋</div><div class="wel-sub">في تطبيق YES مع أ. حسام بيومي</div></div>
       </div>
       <p class="wel-msg">عزيزي الطالب، صممت لك هذا البرنامج ليكون معك خطوة بخطوة في مذاكرتك، تحل وتصحح لنفسك وتعرف مستواك أولاً بأول.</p>
       <div class="wel-steps">
@@ -194,7 +194,7 @@ function home(key, section) {
   const unitWord = section === 'review' ? 'الوحدة' : 'النموذج';
   $root.innerHTML = `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
-      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>${APP} ✌ · الفصل الدراسي الأول</small></div>
+      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>تطبيق YES · الفصل الدراسي الأول</small></div>
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
     </header><main>
     <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>اختر القسم والصف، أو امسح كود أي سؤال</small></div>
