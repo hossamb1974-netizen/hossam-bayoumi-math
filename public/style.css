@@ -1,6 +1,7 @@
 @font-face{font-family:"Zain";src:url("fonts/Zain-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Zain";src:url("fonts/Zain-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Messiri";src:url("fonts/el-messiri-arabic-700-normal.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Changa";src:url("fonts/changa-800.woff2") format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:"Display";src:url("fonts/lalezar.woff2") format("woff2");font-display:swap}
 
 :root{
@@ -169,7 +170,7 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .gradehead small{color:var(--muted)}
 
 /* sections + registration */
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}
 .seg a{text-align:center;padding:9px 6px;border-radius:12px;font-weight:700;color:var(--navy);font-size:17px}
 .seg a.on{background:var(--gold);color:#0b3d23;box-shadow:0 3px 0 var(--gold2)}
 .soon{background:#fff;border:1.5px dashed var(--gold);border-radius:20px;padding:24px 18px;text-align:center;display:grid;gap:8px;justify-items:center}
@@ -216,3 +217,11 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .wel-steps b{display:block;color:var(--navy);font-size:17px}
 .wel-wish{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:18px;padding:14px;font-size:17px;text-align:center;box-shadow:0 4px 0 var(--gold)}
 .wel-sign{font-family:"Messiri",serif;color:var(--gold);font-size:19px;margin-top:4px}
+
+.seg a i{font-style:normal;margin-inline-end:6px}
+/* brand: حسام بيومي YES ✌️ */
+.cv-bar.brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px}
+.yes{font-family:"Changa",sans-serif;font-weight:800;font-size:.85em;color:#fff;background:linear-gradient(#e2363b,#b3141a);border-radius:10px;padding:0 10px 2px;margin-inline-start:4px;letter-spacing:1px;box-shadow:0 3px 0 #7d0b10;display:inline-block;transform:rotate(-4deg)}
+.peace{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd35a 60%,#f0a500);box-shadow:0 3px 0 #b97d00,0 6px 12px rgba(0,0,0,.15);font-size:28px;animation:peace 2.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes peace{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg) scale(1.08)}86%{transform:rotate(12deg) scale(1.08)}94%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.peace{animation:none}}

@@ -1,4 +1,4 @@
-/* اتعلم مع أ. حسام بيومي */
+/* حسام بيومي YES */
 (() => {
 'use strict';
 const API = '/api/grade';
@@ -54,7 +54,7 @@ function badge(r) {
   return `<span class="badge ${cls}">${AR(fmt(r.score))} / ${AR(fmt(r.max))}</span>`;
 }
 const fmt = n => (Math.round(n * 2) / 2).toString();
-const setTitle = t => document.title = t ? `${t} · اتعلم مع بيومي` : 'اتعلم مع أ. حسام بيومي';
+const setTitle = t => document.title = t ? `${t} · حسام بيومي YES` : 'حسام بيومي YES ✌️';
 
 function bar(title, sub, back) {
   return `<header class="bar">
@@ -65,7 +65,8 @@ function bar(title, sub, back) {
 }
 
 /* ---------------- screens ---------------- */
-const APP = 'اتعلم مع أ. حسام بيومي';
+const APP = 'حسام بيومي YES';
+const PEACE = '<span class="peace" aria-hidden="true">✌️</span>';
 const TG = 'https://t.me/hossambayoumi199';
 const YT = 'https://youtube.com/channel/UCHs62lUTmt395pqfF-LHzcw';
 const ICON_TG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5.4 11.8l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z"/></svg>';
@@ -79,7 +80,7 @@ function landing() {
     <div class="cv-in">
       <div class="cv-top"><span class="cv-pill">الفصل الدراسي الأول</span><span class="cv-pill">${esc(CAT.year.split('-').reverse().join('/'))}</span></div>
       <h1 class="cv-title">الرياضيات</h1>
-      <div class="cv-bar">${APP}</div>
+      <div class="cv-bar brand">${PEACE}<span>حسام بيومي <b class="yes">YES</b></span></div>
       <div class="cv-sub">اختبارات · مراجعات · تصحيح · دعم فوري</div>
       <div class="cv-note">امسح كود السؤال أو اضغط عليه، حل في ورقتك، ثم صوّر حلك لتعرف درجتك فوراً مع الإجابة النموذجية</div>
       <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
@@ -111,12 +112,16 @@ function landing() {
 }
 async function share() {
   const url = location.origin + location.pathname;
-  try { if (navigator.share) return await navigator.share({ title: 'اتعلم مع أ. حسام بيومي', text: 'اختبارات · مراجعات · تصحيح · دعم فوري', url }); } catch { return; }
+  try { if (navigator.share) return await navigator.share({ title: 'حسام بيومي YES ✌️', text: 'اختبارات · مراجعات · تصحيح · دعم فوري', url }); } catch { return; }
   try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch { toast(url); }
 }
 
 const TABNAME = { g10: 'العاشر', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
-const SECTIONS = [{ id: 'exams', name: 'الاختبارات', route: 'home' }, { id: 'review', name: 'المراجعة النهائية', route: 'review' }];
+const SECTIONS = [
+  { id: 'exams', name: 'الاختبارات', route: 'home', icon: '📝' },
+  { id: 'review', name: 'المراجعة النهائية', route: 'review', icon: '📚' },
+  { id: 'past', name: 'الاختبارات السابقة', route: 'past', icon: '🗂️' },
+  { id: 'lessons', name: 'الشروحات', route: 'lessons', icon: '🎬' }];
 const GRADES = ['العاشر', 'الحادي عشر علمي', 'الحادي عشر أدبي', 'الثاني عشر علمي', 'الثاني عشر أدبي'];
 
 function welcome() {
@@ -126,7 +131,7 @@ function welcome() {
     <div class="cv-in wel">
       <div class="wel-head">
         <div class="cv-photo" style="width:96px;height:122px"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
-        <div><div class="wel-hi">${first ? `أهلاً بك يا ${esc(first)}` : 'أهلاً بك'} 👋</div><div class="wel-sub">في برنامج «${APP}»</div></div>
+        <div><div class="wel-hi">${first ? `أهلاً بك يا ${esc(first)}` : 'أهلاً بك'} 👋</div><div class="wel-sub">في برنامج «${APP}» ✌️</div></div>
       </div>
       <p class="wel-msg">عزيزي الطالب، صممت لك هذا البرنامج ليكون معك خطوة بخطوة في مذاكرتك، تحل وتصحح لنفسك وتعرف مستواك أولاً بأول.</p>
       <div class="wel-steps">
@@ -188,14 +193,14 @@ function home(key, section) {
   const unitWord = section === 'review' ? 'الوحدة' : 'النموذج';
   $root.innerHTML = `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
-      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>اتعلم مع بيومي · الفصل الدراسي الأول</small></div>
+      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>${APP} ✌️ · الفصل الدراسي الأول</small></div>
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
     </header><main>
     <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>اختر القسم والصف، أو امسح كود أي سؤال</small></div>
       <a class="mini" href="#/register">بياناتي</a></div>
-    <div class="seg">${SECTIONS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}">${x.name}</a>`).join('')}</div>
-    ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.</p>
-        <a class="btn btn-gold" href="${TG}" target="_blank" rel="noopener">قناة التيليجرام</a></div>` : `
+    <div class="seg">${SECTIONS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}"><i>${x.icon}</i>${x.name}</a>`).join('')}</div>
+    ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>${section === 'lessons' ? 'سيتم إضافة الشروحات قريباً بإذن الله. وحتى ذلك الحين تابع شروحات الأستاذ على قناة اليوتيوب.' : 'سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.'}</p>
+        ${section === 'lessons' ? `<a class="btn btn-gold" href="${YT}" target="_blank" rel="noopener">قناة اليوتيوب</a>` : `<a class="btn btn-gold" href="${TG}" target="_blank" rel="noopener">قناة التيليجرام</a>`}</div>` : `
     <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^r/, '')] || x.grade)}</a>`).join('')}</nav>
     <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
     <div class="grid models">${models.map(m => {
@@ -395,6 +400,8 @@ function route() {
   store.set('hb-next', null);
   if (p[0] === 'home') return home(p[1], 'exams');
   if (p[0] === 'review') return home(p[1], 'review');
+  if (p[0] === 'past') return home(p[1], 'past');
+  if (p[0] === 'lessons') return home(p[1], 'lessons');
   if (p[0] === 's' && p[2] === 'm') return modelView(p[1], p[3]);
   if (p[0] === 's') { const s = CAT.sets.find(x => x.key === p[1]); return home(p[1], s && s.section); }
   if (p[0] === 'q') return question(decodeURIComponent(p[1] || ''));
