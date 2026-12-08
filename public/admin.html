@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>لوحة المدرس · أ. حسام بيومي</title>
+<meta name="theme-color" content="#0f4f30">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+  .stat small{display:block;color:var(--muted);font-size:14px}
+  .stat b{font-family:"Display",serif;font-size:34px;color:var(--navy);line-height:1.2}
+  .chart{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:110px;direction:ltr}
+  .bars i{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+  .bars i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:12px;padding:2px 6px;border-radius:6px;white-space:nowrap;font-style:normal}
+  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;direction:ltr;margin-top:4px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .tools input,.tools select{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;flex:1;min-width:140px}
+  .tools .btn{padding:8px 14px;font-size:16px}
+  .tbl{background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:var(--cream);color:var(--navy);position:sticky;top:0;cursor:pointer}
+  td.e{direction:ltr;text-align:left;color:var(--muted)}
+  .login{max-width:380px;margin:40px auto;display:grid;gap:12px;text-align:center}
+  .login input{font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1.5px solid var(--line);text-align:center}
+</style>
+</head>
+<body>
+<header class="bar"><div class="t"><b>لوحة المدرس</b><small>إحصائيات الطلاب · أ. حسام بيومي</small></div><a class="iconbtn" href="./" aria-label="التطبيق">⌂</a></header>
+<main id="m" style="max-width:1000px">
+  <form class="login" id="login">
+    <img src="img/teacher.jpg" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:center 20%;margin:0 auto;border:3px solid var(--gold)">
+    <b style="font-family:Messiri,serif;color:var(--navy);font-size:20px">ادخل كلمة سر المدرس</b>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <label style="color:var(--muted);font-size:15px"><input type="checkbox" id="keep" checked style="width:auto"> تذكرني على هذا الجهاز</label>
+    <button class="btn btn-navy">دخول</button>
+    <div class="err hidden" id="lerr"></div>
+  </form>
+  <div id="dash" class="hidden"></div>
+</main>
+<script>
+(() => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtD = iso => iso ? new Date(iso).toLocaleString('ar-KW', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  let DATA = null, sortK = 'lastSeen', sortDir = -1;
+  const pwKey = 'hb-admin';
+  async function load(pw) {
+    const r = await fetch('/api/admin', { headers: { 'x-admin-key': pw } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'تعذّر التحميل');
+    return j;
+  }
+  async function go(pw, keep) {
+    const err = document.getElementById('lerr');
+    try {
+      DATA = await load(pw);
+      if (keep) localStorage.setItem(pwKey, pw); else localStorage.removeItem(pwKey);
+      document.getElementById('login').classList.add('hidden');
+      render();
+    } catch (e) { localStorage.removeItem(pwKey); err.textContent = e.message; err.classList.remove('hidden'); }
+  }
+  function render() {
+    const t = DATA.totals, d = document.getElementById('dash');
+    const max = Math.max(1, ...DATA.perDay.map(x => x[1]));
+    const grades = [...new Set(DATA.students.map(s => s.grade).filter(Boolean))];
+    d.classList.remove('hidden');
+    d.innerHTML = `
+      <div class="stats">
+        <div class="stat"><small>الطلاب المسجّلين</small><b>${t.students}</b></div>
+        <div class="stat"><small>دخلوا النهارده</small><b>${t.today}</b></div>
+        <div class="stat"><small>دخلوا آخر ٧ أيام</small><b>${t.week}</b></div>
+        <div class="stat"><small>عمليات التصحيح</small><b>${t.gradings}</b></div>
+      </div>
+      <div class="chart"><div class="h2" style="margin:0 0 8px">عدد الطلاب اللي دخلوا كل يوم (آخر ٣٠ يوم)</div>
+        ${DATA.perDay.length ? `<div class="bars">${DATA.perDay.map(([day, n]) => `<i style="height:${n / max * 100}%" data-t="${day}: ${n}"></i>`).join('')}</div>
+        <div class="axis"><span>${DATA.perDay[0][0]}</span><span>${DATA.perDay[DATA.perDay.length - 1][0]}</span></div>` : '<p style="color:var(--muted)">لا يوجد دخول بعد.</p>'}
+      </div>
+      <div class="h2">الطلاب</div>
+      <div class="tools">
+        <input id="q" placeholder="بحث بالاسم أو الإيميل">
+        <select id="g"><option value="">كل الصفوف</option>${grades.map(g => `<option>${esc(g)}</option>`).join('')}</select>
+        <button class="btn btn-gold" id="csv">تنزيل Excel (CSV)</button>
+        <button class="btn btn-ghost" id="ref">تحديث</button>
+      </div>
+      <div class="tbl"><table><thead><tr>
+        <th data-k="name">الاسم</th><th data-k="email">الإيميل</th><th data-k="grade">الصف</th>
+        <th data-k="lastSeen">آخر دخول</th><th data-k="activeDays">أيام الدخول</th><th data-k="gradings">مرات التصحيح</th><th data-k="avg">متوسط الدرجات</th><th data-k="created">تاريخ التسجيل</th>
+      </tr></thead><tbody id="tb"></tbody></table></div>`;
+    const draw = () => {
+      const q = document.getElementById('q').value.trim().toLowerCase(), g = document.getElementById('g').value;
+      const rows = DATA.students.filter(s => (!g || s.grade === g) && (!q || (s.name + ' ' + s.email).toLowerCase().includes(q)))
+        .sort((a, b) => { const x = a[sortK] ?? '', y = b[sortK] ?? ''; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+      document.getElementById('tb').innerHTML = rows.map(s => `<tr><td>${esc(s.name)}</td><td class="e">${esc(s.email)}</td><td>${esc(s.grade)}</td>
+        <td>${fmtD(s.lastSeen)}</td><td>${s.activeDays}</td><td>${s.gradings}</td><td>${s.avg == null ? '—' : s.avg + '٪'}</td><td>${fmtD(s.created)}</td></tr>`).join('')
+        || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا يوجد طلاب</td></tr>';
+    };
+    d.querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : -1; sortK = k; draw(); });
+    document.getElementById('q').oninput = draw; document.getElementById('g').onchange = draw;
+    document.getElementById('ref').onclick = async () => { DATA = await load(localStorage.getItem(pwKey) || document.getElementById('pw').value); render(); };
+    document.getElementById('csv').onclick = () => {
+      const head = ['الاسم','الإيميل','الصف','آخر دخول','أيام الدخول','عدد الزيارات','مرات التصحيح','متوسط الدرجات %','تاريخ التسجيل'];
+      const lines = [head, ...DATA.students.map(s => [s.name, s.email, s.grade, s.lastSeen, s.activeDays, s.visits, s.gradings, s.avg ?? '', s.created])]
+        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'students.csv'; a.click();
+    };
+    draw();
+  }
+  document.getElementById('login').onsubmit = e => { e.preventDefault(); go(document.getElementById('pw').value, document.getElementById('keep').checked); };
+  const saved = localStorage.getItem(pwKey); if (saved) go(saved, true);
+})();
+</script>
+</body>
+</html>

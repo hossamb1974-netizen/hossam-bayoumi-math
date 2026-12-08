@@ -12,6 +12,12 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 let CAT = null, BYID = {}, installEvt = null;
+const user = () => store.get('hb-user', null);
+function track(type, extra) {
+  const u = user(); if (!u) return Promise.resolve();
+  return fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type, email: u.email, name: u.name, grade: u.grade, ...(extra || {}) }) }).catch(() => {});
+}
 let photos = [];            // data URLs for the current question
 let current = null;         // current question id
 
@@ -103,29 +109,79 @@ async function share() {
 }
 
 const TABNAME = { g10: 'العاشر', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
-function home(key) {
-  if (!CAT.sets.find(s => s.key === key)) key = store.get('hb-tab') || CAT.sets[0].key;
-  if (!CAT.sets.find(s => s.key === key)) key = CAT.sets[0].key;
-  store.set('hb-tab', key);
-  const s = CAT.sets.find(x => x.key === key);
-  setTitle(s.grade);
-  const R = results();
-  const models = [...new Set(s.units.map(u => u.model))];
-  const done = s.units.filter(u => R[u.id]).length;
+const SECTIONS = [{ id: 'exams', name: 'الاختبارات', route: 'home' }, { id: 'review', name: 'المراجعة النهائية', route: 'review' }];
+const GRADES = ['العاشر', 'الحادي عشر علمي', 'الحادي عشر أدبي', 'الثاني عشر علمي', 'الثاني عشر أدبي'];
+
+function register(next) {
+  setTitle('تسجيل الدخول');
+  const u = user() || {};
+  $root.innerHTML = `<div class="cover"><div class="blob"></div><div class="arc a1"></div>
+    <div class="cv-in" style="justify-content:center">
+      <div class="cv-photo" style="width:110px;height:140px"><img src="img/teacher.jpg" alt=""></div>
+      <h2 class="cv-bar" style="margin-top:16px">${u.email ? 'تعديل بياناتك' : 'سجّل دخولك'}</h2>
+      <form class="reg" id="reg" novalidate>
+        <label>الاسم الثلاثي<input name="name" autocomplete="name" required minlength="3" value="${esc(u.name || '')}" placeholder="مثال: محمد أحمد علي"></label>
+        <label>الإيميل<input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required value="${esc(u.email || '')}" placeholder="name@gmail.com"></label>
+        <label>الصف<select name="grade" required><option value="">اختر صفك</option>${GRADES.map(g => `<option${u.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
+        <div class="err hidden" id="regerr"></div>
+        <button class="btn btn-navy" type="submit" id="regbtn">دخول ▶</button>
+        <p class="regnote">بياناتك تظهر لأستاذك فقط لمتابعة مستواك.</p>
+      </form>
+    </div></div>`;
+  document.getElementById('reg').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), name = f.get('name').trim(), email = f.get('email').trim().toLowerCase(), grade = f.get('grade');
+    const err = document.getElementById('regerr'), btn = document.getElementById('regbtn');
+    const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
+    if (name.split(/\s+/).length < 2) return fail('اكتب اسمك الثلاثي.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('اكتب إيميل صحيح.');
+    if (!grade) return fail('اختر صفك.');
+    btn.disabled = true; btn.textContent = 'جاري الدخول…';
+    try {
+      const r = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'register', name, email, grade }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok && j.error) { btn.disabled = false; btn.textContent = 'دخول ▶'; return fail(j.error); }
+    } catch { /* offline: keep going, will sync on next visit */ }
+    store.set('hb-user', { name, email, grade });
+    const key = { 'العاشر': 'g10', 'الحادي عشر علمي': 'g11s', 'الحادي عشر أدبي': 'g11a', 'الثاني عشر علمي': 'g12s', 'الثاني عشر أدبي': 'g12a' }[grade];
+    if (key && !store.get('hb-tab')) store.set('hb-tab', key);
+    location.hash = next || '#/home';
+  };
+}
+
+function home(key, section) {
+  section = section || 'exams';
+  const sec = SECTIONS.find(s => s.id === section);
+  const sets = CAT.sets.filter(s => (s.section || 'exams') === section);
+  const tabKey = 'hb-tab-' + section;
+  if (!sets.find(s => s.key === key)) key = store.get(tabKey) || store.get('hb-tab');
+  if (!sets.find(s => s.key === key)) key = sets[0] && sets[0].key;
+  if (key) store.set(tabKey, key);
+  const s = sets.find(x => x.key === key);
+  setTitle(sec.name);
+  const R = results(), u = user() || {};
+  const first = (u.name || '').split(' ')[0];
+  const models = s ? [...new Set(s.units.map(x => x.model))] : [];
+  const done = s ? s.units.filter(x => R[x.id]).length : 0;
+  const unitWord = section === 'review' ? 'الجزء' : 'النموذج';
   $root.innerHTML = `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
-      <div class="t"><b>نماذج الاختبارات المحلولة</b><small>الفصل الدراسي الأول</small></div>
+      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : 'نماذج الاختبارات المحلولة'}</b><small>الفصل الدراسي الأول</small></div>
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
     </header><main>
-    <div class="hero"><img src="img/teacher.jpg" alt=""><div><b>أ. حسام بيومي</b><small>اختر صفك ثم النموذج، أو امسح كود أي سؤال</small></div></div>
-    <nav class="tabs" role="tablist">${CAT.sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/home/${x.key}">${esc(TABNAME[x.key] || x.grade)}</a>`).join('')}</nav>
+    <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>اختر القسم والصف، أو امسح كود أي سؤال</small></div>
+      <a class="mini" href="#/register">بياناتي</a></div>
+    <div class="seg">${SECTIONS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}">${x.name}</a>`).join('')}</div>
+    ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.</p>
+        <a class="btn btn-gold" href="${TG}" target="_blank" rel="noopener">قناة التيليجرام</a></div>` : `
+    <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^r/, '')] || x.grade)}</a>`).join('')}</nav>
     <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
     <div class="grid models">${models.map(m => {
-      const us = s.units.filter(u => u.model === m), d = us.filter(u => R[u.id]).length;
+      const us = s.units.filter(x => x.model === m), d = us.filter(x => R[x.id]).length;
       return `<a class="card model" href="#/s/${key}/m/${m}"><div class="ic">${AR(m)}</div>
-        <b style="color:var(--navy)">النموذج ${ORD[m]}</b><small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
+        <b style="color:var(--navy)">${unitWord} ${ORD[m]}</b><small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
         <div class="prog" style="width:80%"><i style="width:${(d / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
-    </div></main>`;
+    </div>`}</main>`;
   document.getElementById('sh').onclick = share;
   const on = $root.querySelector('.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
@@ -135,7 +191,7 @@ function modelView(key, m) {
   m = +m; setTitle(`النموذج ${ORD[m]}`);
   const R = results();
   const us = s.units.filter(u => u.model === m);
-  $root.innerHTML = bar(`النموذج ${ORD[m]}`, `${s.subject} · ${s.grade}`, `#/home/${key}`) + `<main>
+  $root.innerHTML = bar(`${s.section === 'review' ? 'الجزء' : 'النموذج'} ${ORD[m]}`, `${s.subject} · ${s.grade}`, `#/${s.section === 'review' ? 'review' : 'home'}/${key}`) + `<main>
     <div class="h2">الأسئلة</div>
     <div class="grid">${us.map((u, i) => `<a class="card qitem" href="#/q/${u.id}">
       <div class="num">${AR(i + 1)}</div>
@@ -220,7 +276,7 @@ async function grade(u) {
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 120000);
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ id: u.id, images: photos.map(p => p.split(',')[1]) }) });
+      body: JSON.stringify({ id: u.id, email: (user() || {}).email, images: photos.map(p => p.split(',')[1]) }) });
     clearTimeout(to);
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.error) throw new Error(j.error || 'تعذّر التصحيح الآن، حاول مرة أخرى.');
@@ -268,10 +324,13 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const p = h.split('/');
   if (!h) return landing();
-  store.set('hb-started', true);
-  if (p[0] === 'home') return home(p[1]);
+  if (p[0] === 'register') return register(store.get('hb-next'));
+  if (!user()) { store.set('hb-next', location.hash); return register(location.hash); }
+  store.set('hb-next', null);
+  if (p[0] === 'home') return home(p[1], 'exams');
+  if (p[0] === 'review') return home(p[1], 'review');
   if (p[0] === 's' && p[2] === 'm') return modelView(p[1], p[3]);
-  if (p[0] === 's') return home(p[1]);
+  if (p[0] === 's') { const s = CAT.sets.find(x => x.key === p[1]); return home(p[1], s && s.section); }
   if (p[0] === 'q') return question(decodeURIComponent(p[1] || ''));
   home();
 }
@@ -285,6 +344,7 @@ function route() {
   const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
   if (q) { history.replaceState(null, '', location.pathname + '#/q/' + encodeURIComponent(q)); }
   else if (!location.hash && store.get('hb-started')) { /* returning user lands on home */ }
+  if (user()) track('visit');
   addEventListener('hashchange', route);
   route();
 })();

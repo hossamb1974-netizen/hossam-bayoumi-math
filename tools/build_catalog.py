@@ -11,6 +11,6 @@ for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a']:
         x = {kk: u[kk] for kk in ['id', 'model', 'title', 'marks', 'q', 'a', 'qw', 'qh']}
         x['as'] = [list(Image.open(p).size) for p in u['a']]
         units.append(x)
-    sets.append(dict(key=k, subject=d['subject'], grade=d['grade'], units=units))
+    sets.append(dict(key=k, section=d.get('section', 'exams'), subject=d['subject'], grade=d['grade'], units=units))
 json.dump(dict(teacher='أ. حسام بيومي', year='2026-2027', sets=sets), open('data/catalog.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('questions:', sum(len(s['units']) for s in sets))

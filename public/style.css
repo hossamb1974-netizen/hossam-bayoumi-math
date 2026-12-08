@@ -167,3 +167,17 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .gradehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 12px}
 .gradehead b{font-family:"Messiri",serif;color:var(--navy);font-size:20px}
 .gradehead small{color:var(--muted)}
+
+/* sections + registration */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}
+.seg a{text-align:center;padding:9px 6px;border-radius:12px;font-weight:700;color:var(--navy);font-size:17px}
+.seg a.on{background:var(--gold);color:#0b3d23;box-shadow:0 3px 0 var(--gold2)}
+.soon{background:#fff;border:1.5px dashed var(--gold);border-radius:20px;padding:24px 18px;text-align:center;display:grid;gap:8px;justify-items:center}
+.soon-ic{font-size:42px}.soon b{font-family:"Messiri",serif;color:var(--navy);font-size:21px}.soon p{margin:0;color:var(--muted)}
+.mini{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:700;flex:none}
+.reg{width:100%;display:grid;gap:12px;margin-top:16px;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(15,79,48,.08)}
+.reg label{display:grid;gap:4px;font-weight:700;color:var(--navy);font-size:16px}
+.reg input,.reg select{font:inherit;font-size:17px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);color:var(--ink);width:100%}
+.reg input:focus,.reg select:focus{outline:none;border-color:var(--gold)}
+.reg .err{margin:0}
+.regnote{margin:0;text-align:center;color:var(--muted);font-size:14px}
