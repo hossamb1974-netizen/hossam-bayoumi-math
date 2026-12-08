@@ -141,7 +141,7 @@ main{max-width:720px;margin:0 auto;padding:16px 14px calc(110px + var(--safe-b))
 .cv-pill{background:var(--navy);color:#fff;border-radius:12px;padding:3px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--gold)}
 .cv-title{font-family:"Display",serif;font-size:76px;line-height:1.1;margin:14px 0 4px;color:#14532d;text-shadow:0 2px 0 #fff,0 4px 0 var(--gold),0 6px 0 #5f9a2a,0 10px 14px rgba(15,79,48,.25)}
 .cv-bar{width:100%;background:linear-gradient(#d8f0b8,#a8d86a);color:#14532d;font-family:"Messiri",serif;font-size:24px;border-radius:12px;padding:6px 10px;box-shadow:0 5px 0 #6aa531}
-.cv-sub{margin-top:14px;background:linear-gradient(#22804a,#155a34);color:#fff;font-family:"Messiri",serif;font-size:19px;border-radius:12px;padding:5px 22px;box-shadow:0 4px 0 #0b3d23}
+.cv-sub{margin-top:14px;background:linear-gradient(#22804a,#155a34);color:#fff;font-family:"Messiri",serif;font-size:clamp(14px,4.4vw,19px);white-space:nowrap;border-radius:12px;padding:5px 16px;box-shadow:0 4px 0 #0b3d23}
 .cv-note{margin-top:16px;background:#fff;border:1.5px solid #d6ecd9;border-radius:16px;padding:10px 14px;font-size:16px;color:#14532d;width:100%}
 .cv-quote{margin-top:12px;color:#3f7d1f;font-weight:700;font-size:17px}
 .cv-foot{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:16px}

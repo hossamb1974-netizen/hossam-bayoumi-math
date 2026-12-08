@@ -1,4 +1,4 @@
-/* صحّح مع بيومي — أ. حسام بيومي */
+/* اتعلم مع أ. حسام بيومي */
 (() => {
 'use strict';
 const API = '/api/grade';
@@ -54,7 +54,7 @@ function badge(r) {
   return `<span class="badge ${cls}">${AR(fmt(r.score))} / ${AR(fmt(r.max))}</span>`;
 }
 const fmt = n => (Math.round(n * 2) / 2).toString();
-const setTitle = t => document.title = t ? `${t} · صحّح مع بيومي` : 'صحّح مع بيومي · أ. حسام بيومي';
+const setTitle = t => document.title = t ? `${t} · اتعلم مع بيومي` : 'اتعلم مع أ. حسام بيومي';
 
 function bar(title, sub, back) {
   return `<header class="bar">
@@ -65,7 +65,7 @@ function bar(title, sub, back) {
 }
 
 /* ---------------- screens ---------------- */
-const APP = 'صحّح مع بيومي';
+const APP = 'اتعلم مع أ. حسام بيومي';
 const TG = 'https://t.me/hossambayoumi199';
 const YT = 'https://youtube.com/channel/UCHs62lUTmt395pqfF-LHzcw';
 const ICON_TG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5.4 11.8l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z"/></svg>';
@@ -79,8 +79,8 @@ function landing() {
     <div class="cv-in">
       <div class="cv-top"><span class="cv-pill">الفصل الدراسي الأول</span><span class="cv-pill">${esc(CAT.year.split('-').reverse().join('/'))}</span></div>
       <h1 class="cv-title">الرياضيات</h1>
-      <div class="cv-bar">برنامج «${APP}»</div>
-      <div class="cv-sub">اختبارات · مراجعة · تصحيح فوري</div>
+      <div class="cv-bar">${APP}</div>
+      <div class="cv-sub">اختبارات · مراجعات · تصحيح · دعم فوري</div>
       <div class="cv-note">امسح كود السؤال أو اضغط عليه، حل في ورقتك، ثم صوّر حلك لتعرف درجتك فوراً مع الإجابة النموذجية</div>
       <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
       <div class="cv-foot">
@@ -111,7 +111,7 @@ function landing() {
 }
 async function share() {
   const url = location.origin + location.pathname;
-  try { if (navigator.share) return await navigator.share({ title: 'صحّح مع بيومي · أ. حسام بيومي', text: 'حل وصحّح نفسك مع أ. حسام بيومي', url }); } catch { return; }
+  try { if (navigator.share) return await navigator.share({ title: 'اتعلم مع أ. حسام بيومي', text: 'اختبارات · مراجعات · تصحيح · دعم فوري', url }); } catch { return; }
   try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch { toast(url); }
 }
 
@@ -188,7 +188,7 @@ function home(key, section) {
   const unitWord = section === 'review' ? 'الوحدة' : 'النموذج';
   $root.innerHTML = `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
-      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>${APP} · الفصل الدراسي الأول</small></div>
+      <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>اتعلم مع بيومي · الفصل الدراسي الأول</small></div>
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
     </header><main>
     <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>اختر القسم والصف، أو امسح كود أي سؤال</small></div>
