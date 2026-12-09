@@ -82,9 +82,8 @@ function landing() {
     <div class="cv-in">
       <div class="cv-top"><span class="cv-pill">الفصل الدراسي الأول</span><span class="cv-pill">${esc(CAT.year.split('-').reverse().join('/'))}</span></div>
       <h1 class="sr">تطبيق YES — أ. حسام بيومي</h1>
-      <div class="logo"><img src="img/logo.jpg" alt="تطبيق YES — أ. حسام بيومي"></div>
+      <div class="logo"><img src="img/logo.png" alt="تطبيق YES — أ. حسام بيومي"></div>
       <div class="cv-sub">اختبارات · مراجعات · تصحيح · دعم فوري</div>
-      <div class="cv-note">امسح كود السؤال أو اضغط عليه، حل في ورقتك، ثم صوّر حلك لتعرف درجتك فوراً مع الإجابة النموذجية</div>
       <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
       <div class="cv-foot">
         <div class="cv-side">
@@ -95,8 +94,10 @@ function landing() {
       </div>
       <div class="cv-actions">
         <a class="btn btn-navy" href="#/welcome">ابدأ ▶</a>
-        ${standalone ? '' : `<button class="btn btn-gold" id="install">⬇ تنزيل البرنامج على الموبايل</button>`}
-        <button class="btn btn-ghost" id="share">مشاركة التطبيق</button>
+        <div class="cv-row">
+          ${standalone ? '' : `<button class="btn btn-gold" id="install">⬇ تنزيل البرنامج</button>`}
+          <button class="btn btn-ghost" id="share">مشاركة ⤴</button>
+        </div>
       </div>
     </div>
   </div>`;
