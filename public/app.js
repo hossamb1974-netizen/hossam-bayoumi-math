@@ -211,12 +211,13 @@ function home(key, section) {
     <div class="seg">${SECTIONS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}"><i>${x.icon}</i>${x.name}</a>`).join('')}</div>
     ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>${section === 'lessons' ? 'سيتم إضافة الشروحات قريباً بإذن الله. وحتى ذلك الحين تابع شروحات الأستاذ على قناة اليوتيوب.' : 'سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.'}</p>
         ${section === 'lessons' ? `<a class="btn btn-gold" href="${YT}" target="_blank" rel="noopener">قناة اليوتيوب</a>` : `<a class="btn btn-gold" href="${TG}" target="_blank" rel="noopener">قناة التيليجرام</a>`}</div>` : `
-    <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^r/, '')] || x.grade)}</a>`).join('')}</nav>
+    <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^[rp]/, '')] || x.grade)}</a>`).join('')}</nav>
     <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
     <div class="grid models">${models.map(m => {
       const us = s.units.filter(x => x.model === m), d = us.filter(x => R[x.id]).length;
       return `<a class="card model" href="#/s/${key}/m/${m}"><div class="ic">${AR(m)}</div>
-        <b style="color:var(--navy)">${unitWord} ${(section === 'review' ? ORD : ORDM)[m] || AR(m)}</b>${s.models && s.models[m] ? `<small class="uname">${esc(s.models[m])}</small>` : ''}<small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
+        ${section === 'past' ? `<b style="color:var(--navy)">${esc((s.models && s.models[m] || '').replace('اختبار ', ''))}</b><small class="uname">اختبار الفترة الأولى</small>`
+          : `<b style="color:var(--navy)">${unitWord} ${(section === 'review' ? ORD : ORDM)[m] || AR(m)}</b>${s.models && s.models[m] ? `<small class="uname">${esc(s.models[m])}</small>` : ''}`}<small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
         <div class="prog" style="width:80%"><i style="width:${(d / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
     </div>`}</main>`;
   document.getElementById('sh').onclick = share;
@@ -228,7 +229,7 @@ function modelView(key, m) {
   m = +m; setTitle(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`);
   const R = results();
   const us = s.units.filter(u => u.model === m);
-  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : ''}`, `#/${s.section === 'review' ? 'review' : 'home'}/${key}`) + `<main>
+  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : s.section === 'past' ? ' · الاختبارات السابقة' : ''}`, `#/${s.section === 'review' ? 'review' : 'home'}/${key}`) + `<main>
     <div class="h2">الأسئلة</div>
     <div class="grid">${us.map((u, i) => `<a class="card qitem" href="#/q/${u.id}">
       <div class="num">${AR(i + 1)}</div>
@@ -245,7 +246,7 @@ function question(id) {
   const prev = list[i - 1], next = list[i + 1];
   setTitle(u.title);
   const R = results()[id];
-  $root.innerHTML = bar(u.title, `${s.grade} · ${s.section === 'review' ? (s.models && s.models[u.model] || 'المراجعة') : 'النموذج ' + ORDM[u.model]}`, `#/s/${s.key}/m/${u.model}`) + `<main>
+  $root.innerHTML = bar(u.title, `${s.grade} · ${s.section !== 'exams' && s.section ? (s.models && s.models[u.model] || '') : 'النموذج ' + ORDM[u.model]}`, `#/s/${s.key}/m/${u.model}`) + `<main>
     <div class="qhead"><span class="tag">${esc(u.title)}</span>
       ${u.marks ? `<span class="mk">الدرجة الكاملة: ${AR(u.marks)}</span>` : ''}${R ? badge(R) : ''}</div>
     <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}"></div>

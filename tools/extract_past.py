@@ -1,0 +1,96 @@
+# Past exams (الاختبارات السابقة): one question part per page, answers may run over several pages.
+import os, re, sys, glob, json, subprocess
+import pypdfium2 as pdfium
+from PIL import Image
+from extract import trim, SC, U, OUT
+
+SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 'f493bb12')]
+ORD = [('الرابع', 'الرابع'), ('أول', 'الأول'), ('الث :', 'الثالث'), ('الث\n', 'الثالث'), ('ني :', 'الثاني'), ('ني\n', 'الثاني')]
+
+def page_text(path, i):
+    t = subprocess.run(['pdftotext', '-f', str(i), '-l', str(i), path, '-'], capture_output=True, text=True).stdout
+    t = re.sub(r'[\u200b-\u200f\u202a-\u202e]', '', t)
+    return re.sub(r'\s+', '', t)   # the PDF text has spaces inside words: compare without spaces
+def npages(path):
+    return int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', path], capture_output=True, text=True).stdout).group(1))
+def kind(t):
+    if 'ظلل' in t and 'أولا' in t: return 'obj'
+    if 'الحل:' in t: return 'q'
+    return 'cont'
+def year(t):
+    t = t.replace('العامالدراسي2027-2026', '')
+    ys = sorted(set(re.findall(r'20[12]\d', t)))
+    return '/'.join(ys[:2]) if len(ys) >= 2 else None
+QN = {'الأول': 'الأول', 'الثاني': 'الثاني', 'الثالث': 'الثالث', 'الرابع': 'الرابع'}
+def title(t):
+    m = re.search(r'السؤال(الأول|الثاني|الثالث|الرابع)', t)
+    q = m.group(1) if m else None
+    p = re.search(r'\(\)([ab])', t)
+    marks = sum(int(x) for x in re.findall(r'\((\d+)درجات?\)', t))
+    return q, (p.group(1) if p else None), marks
+def crop_page(doc, i):
+    img = doc[i].render(scale=SC).to_pil().convert('RGB')
+    W, H = img.size
+    # below the exam title line (~ y 95pt) and above the footer (~ y 790pt)
+    return trim(img.crop((int(14 * SC), int(92 * SC), W - int(14 * SC), int(792 * SC))))
+def run(key, subj, grade, qf, af):
+    qpath = glob.glob(U + qf + '*.pdf')[0]; apath = glob.glob(U + af + '*.pdf')[0]
+    qd, ad = pdfium.PdfDocument(qpath), pdfium.PdfDocument(apath)
+    def units_of(path, doc):
+        out, cur_year, sheet = [], None, False
+        for i in range(2, npages(path) + 1):
+            t = page_text(path, i)
+            if 'عددالصفحات' in t: cur_year = year(t) or cur_year
+            k = kind(t)
+            if 'قوانين' in t or len(t) < 160: sheet = True; continue   # formula sheet
+            if sheet and k == 'cont': continue                         # statistical tables after it
+            sheet = False
+            if k == 'cont':
+                if out: out[-1]['pages'].append(i)
+                continue
+            q, p, m = title(t) if k == 'q' else (None, None, 0)
+            if k == 'q' and p is None and out and out[-1]['q'] == q and out[-1]['p'] == 'a': p = 'b'
+            out.append(dict(year=cur_year, kind=k, q=q, p=p, marks=m, pages=[i]))
+        return out
+    qu, au = units_of(qpath, qd), units_of(apath, ad)
+    print('questions', len(qu), 'answers', len(au))
+    years = []
+    for u in qu:
+        if u['year'] not in years: years.append(u['year'])
+    os.makedirs(f'{OUT}/{key}', exist_ok=True)
+    units, cnt = [], {}
+    ai = 0
+    for u in qu:
+        # align with the next answer unit of the same year and kind
+        while ai < len(au) and not (au[ai]['year'] == u['year'] and au[ai]['kind'] == u['kind']): ai += 1
+        if ai >= len(au): print('NO ANSWER for', u); continue
+        a = au[ai]; ai += 1
+        m = years.index(u['year']) + 1
+        cnt[m] = cnt.get(m, 0) + 1
+        uid = f'{key}-y{m}-{cnt[m]:02d}'
+        if u['kind'] == 'obj':
+            ttl, marks, obj = 'البنود الموضوعية', None, True
+        else:
+            ttl = f"السؤال {u['q'] or ''}".strip() + (f" ({u['p']})" if u['p'] else '')
+            marks, obj = (u['marks'] or None), False
+        qimgs = [crop_page(qd, i - 1) for i in u['pages']]
+        aimgs = [crop_page(ad, i - 1) for i in a['pages']]
+        if len(qimgs) > 1:  # stack question pages
+            w = max(i.width for i in qimgs); h = sum(i.height for i in qimgs)
+            c = Image.new('RGB', (w, h), 'white'); y = 0
+            for im in qimgs: c.paste(im, (w - im.width, y)); y += im.height
+            qimgs = [c]
+        qp = f'data/{key}/{uid}-q.webp'; qimgs[0].save(os.path.join(OUT, '..', qp), 'WEBP', quality=72)
+        ap = []
+        for k, im in enumerate(aimgs):
+            p = f'data/{key}/{uid}-a{k + 1}.webp'; im.save(os.path.join(OUT, '..', p), 'WEBP', quality=72); ap.append(p)
+        units.append(dict(id=uid, model=m, idx=cnt[m], title=ttl, marks=marks, obj=obj, q=qp, a=ap,
+                          qw=qimgs[0].width, qh=qimgs[0].height, qpage=u['pages'][0], qbox=[16, 100, 579, 788], qpages=u['pages'], apages=a['pages']))
+    models = {str(i + 1): f'اختبار {y.replace("/", " / ")}' if y else f'اختبار {i + 1}' for i, y in enumerate(years)}
+    return dict(key=key, section='past', subject=subj, grade=grade, models=models, units=units)
+if __name__ == '__main__':
+    for s in SETS:
+        if not sys.argv[1:] or s[0] in sys.argv[1:]:
+            r = run(*s); json.dump(r, open(f'{OUT}/{s[0]}.json', 'w'), ensure_ascii=False, indent=0)
+            print(r['models'])
+            for u in r['units']: print(u['id'], u['title'], u['marks'], 'Q', u['qpages'], 'A', u['apages'])
