@@ -247,7 +247,7 @@ function question(id) {
   $root.innerHTML = bar(u.title, `${s.grade} · ${s.section === 'review' ? (s.models && s.models[u.model] || 'المراجعة') : 'النموذج ' + ORDM[u.model]}`, `#/s/${s.key}/m/${u.model}`) + `<main>
     <div class="qhead"><span class="tag">${esc(u.title)}</span>
       ${u.marks ? `<span class="mk">الدرجة الكاملة: ${AR(u.marks)}</span>` : ''}${R ? badge(R) : ''}</div>
-    <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}" style="max-width:${Math.round(u.qw / 1.5)}px"></div>
+    <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}"></div>
 
     ${u.obj ? `<section class="objbox"><div class="h2" style="margin:0 0 6px">اختر الإجابة</div>
       <p class="objhint">اضغط على اختيارك وستعرف فوراً إن كان صحيحاً ولماذا.</p><div id="objitems"><div class="loading"><div class="spin"></div>جاري التجهيز…</div></div></section>
@@ -406,7 +406,7 @@ function showModel(u, peek) {
   let box = document.getElementById('model');
   if (!box) { box = document.createElement('section'); box.id = 'model'; box.className = 'model-ans'; document.getElementById('out').after(box); }
   box.innerHTML = `<div class="h2">الإجابة النموذجية${u.marks ? ` (${AR(u.marks)} ${u.marks > 2 && u.marks < 11 ? 'درجات' : 'درجة'})` : ''}</div>
-    ${u.a.map((a, k) => { const [w, h] = (u.as || [])[k] || [0, 0]; return `<div class="paper" style="margin-bottom:10px"><img class="zoomable" src="${a}" alt="الإجابة النموذجية" loading="lazy"${w ? ` width="${w}" height="${h}" style="max-width:${Math.round(w / 1.5)}px"` : ''}></div>`; }).join('')}`;
+    ${u.a.map((a, k) => { const [w, h] = (u.as || [])[k] || [0, 0]; return `<div class="paper" style="margin-bottom:10px"><img class="zoomable" src="${a}" alt="الإجابة النموذجية" loading="lazy"${w ? ` width="${w}" height="${h}"` : ''}></div>`; }).join('')}`;
   box.querySelectorAll('img').forEach(im => im.onclick = () => zoom(im.src));
   const pk = document.getElementById('peek'); if (pk) pk.remove();
   if (peek) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
