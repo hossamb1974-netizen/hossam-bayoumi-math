@@ -77,7 +77,7 @@ const ICON_YT = '<svg viewBox="0 0 24 24"><rect x="1" y="4.5" width="22" height=
 function landing() {
   setTitle('');
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  $root.innerHTML = `<div class="cover">
+  $root.innerHTML = `<div class="cover fit">
     <div class="blob"></div><div class="arc a1"></div><div class="arc a2"></div><div class="cube"></div>
     <div class="cv-in">
       <div class="cv-top"><span class="cv-pill">الفصل الدراسي الأول</span><span class="cv-pill">${esc(CAT.year.split('-').reverse().join('/'))}</span></div>
@@ -135,6 +135,7 @@ function welcome() {
   setTitle('أهلاً بك');
   const u = user(), first = u ? u.name.split(' ')[0] : '';
   $root.innerHTML = `<div class="cover"><div class="blob"></div><div class="arc a1"></div><div class="cube"></div>
+    <a class="skip" href="#/home">تخطي ←</a>
     <div class="cv-in wel">
       <div class="wel-head">
         <div class="cv-photo" style="width:96px;height:122px"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
@@ -149,7 +150,7 @@ function welcome() {
       </div>
       <div class="wel-wish">أتمنى لكم جميعاً النجاح والتوفيق، وأن تستفيدوا من البرنامج أقصى استفادة 🌟
         <div class="wel-sign">أ. حسام بيومي</div></div>
-      <a class="btn btn-navy" href="#/home" style="width:100%;margin-top:14px">يلا نبدأ ▶</a>
+      <div class="wel-go"><a class="btn btn-navy" href="#/home">يلا نبدأ ▶</a></div>
     </div></div>`;
 }
 
