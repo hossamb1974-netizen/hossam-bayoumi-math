@@ -4,7 +4,8 @@ import pypdfium2 as pdfium
 from PIL import Image
 from extract import trim, SC, U, OUT
 
-SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 'f493bb12')]
+SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 'f493bb12'),
+        ('pg11s', 'رياضيات', 'الحادي عشر علمي', 'c0958099', '95c9bd5f')]
 ORD = [('الرابع', 'الرابع'), ('أول', 'الأول'), ('الث :', 'الثالث'), ('الث\n', 'الثالث'), ('ني :', 'الثاني'), ('ني\n', 'الثاني')]
 
 def page_text(path, i):
@@ -25,9 +26,11 @@ QN = {'الأول': 'الأول', 'الثاني': 'الثاني', 'الثالث'
 def title(t):
     m = re.search(r'السؤال(الأول|الثاني|الثالث|الرابع)', t)
     q = m.group(1) if m else None
-    p = re.search(r'\(\)([ab])', t)
+    sub = re.search(r'\(\)(\d)\(\)([abc])', t)
+    p = re.search(r'\(\)([abc])', t)
     marks = sum(int(x) for x in re.findall(r'\((\d+)درجات?\)', t))
-    return q, (p.group(1) if p else None), marks
+    part = f'{sub.group(2)}) ({sub.group(1)}' if sub else (p.group(1) if p else None)
+    return q, part, marks
 def crop_page(doc, i):
     img = doc[i].render(scale=SC).to_pil().convert('RGB')
     W, H = img.size
