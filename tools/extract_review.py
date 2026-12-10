@@ -7,6 +7,7 @@ from extract import trim, ink_bottom, rev, todig, SC, U, OUT
 
 SETS = [  # key, subject, grade, questions-pdf prefix, solved-pdf prefix
  ('rg10',  'رياضيات', 'الصف العاشر',     '877916dd', 'e8293a9e'),
+ ('rg10p', 'رياضيات', 'العاشر · مسارات', '467cfff9', 'e185b037'),
  ('rg11s', 'رياضيات', 'الحادي عشر علمي', 'a426bbfb', 'd99c6950'),
  ('rg11a', 'إحصاء',   'الحادي عشر أدبي', '4b0bfc32', '8210cf9d'),
  ('rg12s', 'رياضيات', 'الثاني عشر علمي', '8ebacdb5', 'df5cf9be'),

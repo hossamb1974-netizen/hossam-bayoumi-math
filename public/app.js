@@ -123,7 +123,7 @@ async function share() {
   try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch { toast(url); }
 }
 
-const TABNAME = { g10: 'العاشر', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
+const TABNAME = { g10: 'العاشر', g10p: '١٠ مسارات', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
 const SECTIONS = [
   { id: 'exams', name: 'الاختبارات', route: 'home', icon: '📝' },
   { id: 'review', name: 'المراجعة النهائية', route: 'review', icon: '📚' },
