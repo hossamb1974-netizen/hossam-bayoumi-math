@@ -3,7 +3,7 @@ import json, os
 from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'))
 sets = []
-for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a', 'rg10', 'rg11s', 'rg11a', 'rg12s', 'rg12a', 'pg11s', 'pg12s']:
+for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a', 'rg10', 'rg11s', 'rg11a', 'rg12s', 'rg12a', 'pg11s', 'pg12s', 'pg12a']:
     if not os.path.exists(f'data/{k}.json'): continue
     d = json.load(open(f'data/{k}.json'))
     units = []
