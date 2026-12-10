@@ -1,0 +1,1006 @@
+{
+"key": "pg11a",
+"section": "past",
+"subject": "إحصاء",
+"grade": "الحادي عشر أدبي",
+"models": {
+"1": "اختبار 2025 / 2026",
+"2": "اختبار 2024 / 2025",
+"3": "اختبار 2023 / 2024",
+"4": "اختبار 2022 / 2023",
+"5": "اختبار 2021 / 2022",
+"6": "اختبار 2019 / 2020"
+},
+"units": [
+{
+"id": "pg11a-y1-01",
+"model": 1,
+"idx": 1,
+"title": "السؤال الأول (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y1-01-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-01-a1.webp"
+],
+"qw": 1214,
+"qh": 536,
+"qpage": 2,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+2
+],
+"apages": [
+2
+]
+},
+{
+"id": "pg11a-y1-02",
+"model": 1,
+"idx": 2,
+"title": "السؤال الأول (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y1-02-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-02-a1.webp"
+],
+"qw": 1214,
+"qh": 582,
+"qpage": 3,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+3
+],
+"apages": [
+3
+]
+},
+{
+"id": "pg11a-y1-03",
+"model": 1,
+"idx": 3,
+"title": "السؤال الثاني (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y1-03-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-03-a1.webp"
+],
+"qw": 1214,
+"qh": 325,
+"qpage": 4,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+4
+],
+"apages": [
+4
+]
+},
+{
+"id": "pg11a-y1-04",
+"model": 1,
+"idx": 4,
+"title": "السؤال الثاني (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y1-04-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-04-a1.webp"
+],
+"qw": 1214,
+"qh": 442,
+"qpage": 5,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+5
+],
+"apages": [
+5
+]
+},
+{
+"id": "pg11a-y1-05",
+"model": 1,
+"idx": 5,
+"title": "السؤال الثالث (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y1-05-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-05-a1.webp"
+],
+"qw": 1214,
+"qh": 356,
+"qpage": 6,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+6
+],
+"apages": [
+6
+]
+},
+{
+"id": "pg11a-y1-06",
+"model": 1,
+"idx": 6,
+"title": "السؤال الثالث (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y1-06-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-06-a1.webp"
+],
+"qw": 1214,
+"qh": 868,
+"qpage": 7,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+7
+],
+"apages": [
+7
+]
+},
+{
+"id": "pg11a-y1-07",
+"model": 1,
+"idx": 7,
+"title": "البنود الموضوعية",
+"marks": null,
+"obj": true,
+"q": "data/pg11a/pg11a-y1-07-q.webp",
+"a": [
+"data/pg11a/pg11a-y1-07-a1.webp",
+"data/pg11a/pg11a-y1-07-a2.webp",
+"data/pg11a/pg11a-y1-07-a3.webp"
+],
+"qw": 1214,
+"qh": 1732,
+"qpage": 8,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+8,
+9
+],
+"apages": [
+8,
+9,
+10
+]
+},
+{
+"id": "pg11a-y2-01",
+"model": 2,
+"idx": 1,
+"title": "السؤال الأول",
+"marks": 7,
+"obj": false,
+"q": "data/pg11a/pg11a-y2-01-q.webp",
+"a": [
+"data/pg11a/pg11a-y2-01-a1.webp"
+],
+"qw": 1214,
+"qh": 1210,
+"qpage": 10,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+10
+],
+"apages": [
+11
+]
+},
+{
+"id": "pg11a-y2-02",
+"model": 2,
+"idx": 2,
+"title": "السؤال الثاني",
+"marks": 7,
+"obj": false,
+"q": "data/pg11a/pg11a-y2-02-q.webp",
+"a": [
+"data/pg11a/pg11a-y2-02-a1.webp"
+],
+"qw": 1214,
+"qh": 1147,
+"qpage": 11,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+11
+],
+"apages": [
+12
+]
+},
+{
+"id": "pg11a-y2-03",
+"model": 2,
+"idx": 3,
+"title": "السؤال الثالث",
+"marks": 7,
+"obj": false,
+"q": "data/pg11a/pg11a-y2-03-q.webp",
+"a": [
+"data/pg11a/pg11a-y2-03-a1.webp"
+],
+"qw": 1214,
+"qh": 1198,
+"qpage": 12,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+12
+],
+"apages": [
+13
+]
+},
+{
+"id": "pg11a-y2-04",
+"model": 2,
+"idx": 4,
+"title": "البنود الموضوعية",
+"marks": null,
+"obj": true,
+"q": "data/pg11a/pg11a-y2-04-q.webp",
+"a": [
+"data/pg11a/pg11a-y2-04-a1.webp",
+"data/pg11a/pg11a-y2-04-a2.webp"
+],
+"qw": 1214,
+"qh": 1510,
+"qpage": 13,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+13
+],
+"apages": [
+14,
+15
+]
+},
+{
+"id": "pg11a-y3-01",
+"model": 3,
+"idx": 1,
+"title": "السؤال الأول (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y3-01-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-01-a1.webp"
+],
+"qw": 1214,
+"qh": 536,
+"qpage": 14,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+14
+],
+"apages": [
+16
+]
+},
+{
+"id": "pg11a-y3-02",
+"model": 3,
+"idx": 2,
+"title": "السؤال الأول (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y3-02-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-02-a1.webp"
+],
+"qw": 1214,
+"qh": 411,
+"qpage": 15,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+15
+],
+"apages": [
+17
+]
+},
+{
+"id": "pg11a-y3-03",
+"model": 3,
+"idx": 3,
+"title": "السؤال الثاني (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y3-03-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-03-a1.webp"
+],
+"qw": 1214,
+"qh": 582,
+"qpage": 16,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+16
+],
+"apages": [
+18
+]
+},
+{
+"id": "pg11a-y3-04",
+"model": 3,
+"idx": 4,
+"title": "السؤال الثاني (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y3-04-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-04-a1.webp"
+],
+"qw": 1214,
+"qh": 325,
+"qpage": 17,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+17
+],
+"apages": [
+19
+]
+},
+{
+"id": "pg11a-y3-05",
+"model": 3,
+"idx": 5,
+"title": "السؤال الثالث (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y3-05-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-05-a1.webp"
+],
+"qw": 1214,
+"qh": 300,
+"qpage": 18,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+18
+],
+"apages": [
+20
+]
+},
+{
+"id": "pg11a-y3-06",
+"model": 3,
+"idx": 6,
+"title": "السؤال الثالث (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y3-06-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-06-a1.webp"
+],
+"qw": 1214,
+"qh": 762,
+"qpage": 19,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+19
+],
+"apages": [
+21
+]
+},
+{
+"id": "pg11a-y3-07",
+"model": 3,
+"idx": 7,
+"title": "البنود الموضوعية",
+"marks": null,
+"obj": true,
+"q": "data/pg11a/pg11a-y3-07-q.webp",
+"a": [
+"data/pg11a/pg11a-y3-07-a1.webp",
+"data/pg11a/pg11a-y3-07-a2.webp"
+],
+"qw": 1214,
+"qh": 1459,
+"qpage": 20,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+20
+],
+"apages": [
+22,
+23
+]
+},
+{
+"id": "pg11a-y4-01",
+"model": 4,
+"idx": 1,
+"title": "السؤال الأول (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y4-01-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-01-a1.webp"
+],
+"qw": 1214,
+"qh": 536,
+"qpage": 21,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+21
+],
+"apages": [
+24
+]
+},
+{
+"id": "pg11a-y4-02",
+"model": 4,
+"idx": 2,
+"title": "السؤال الأول (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y4-02-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-02-a1.webp"
+],
+"qw": 1214,
+"qh": 868,
+"qpage": 22,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+22
+],
+"apages": [
+25
+]
+},
+{
+"id": "pg11a-y4-03",
+"model": 4,
+"idx": 3,
+"title": "السؤال الثاني (أ)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y4-03-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-03-a1.webp"
+],
+"qw": 1214,
+"qh": 411,
+"qpage": 23,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+23
+],
+"apages": [
+26
+]
+},
+{
+"id": "pg11a-y4-04",
+"model": 4,
+"idx": 4,
+"title": "السؤال الثاني (ب)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y4-04-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-04-a1.webp"
+],
+"qw": 1214,
+"qh": 495,
+"qpage": 24,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+24
+],
+"apages": [
+27
+]
+},
+{
+"id": "pg11a-y4-05",
+"model": 4,
+"idx": 5,
+"title": "السؤال الثالث (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y4-05-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-05-a1.webp"
+],
+"qw": 1214,
+"qh": 284,
+"qpage": 25,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+25
+],
+"apages": [
+28
+]
+},
+{
+"id": "pg11a-y4-06",
+"model": 4,
+"idx": 6,
+"title": "السؤال الثالث (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y4-06-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-06-a1.webp"
+],
+"qw": 1214,
+"qh": 442,
+"qpage": 26,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+26
+],
+"apages": [
+29
+]
+},
+{
+"id": "pg11a-y4-07",
+"model": 4,
+"idx": 7,
+"title": "البنود الموضوعية",
+"marks": null,
+"obj": true,
+"q": "data/pg11a/pg11a-y4-07-q.webp",
+"a": [
+"data/pg11a/pg11a-y4-07-a1.webp",
+"data/pg11a/pg11a-y4-07-a2.webp"
+],
+"qw": 1214,
+"qh": 1456,
+"qpage": 27,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+27
+],
+"apages": [
+30,
+31
+]
+},
+{
+"id": "pg11a-y5-01",
+"model": 5,
+"idx": 1,
+"title": "السؤال الأول (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y5-01-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-01-a1.webp"
+],
+"qw": 1214,
+"qh": 551,
+"qpage": 28,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+28
+],
+"apages": [
+32
+]
+},
+{
+"id": "pg11a-y5-02",
+"model": 5,
+"idx": 2,
+"title": "السؤال الأول (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y5-02-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-02-a1.webp"
+],
+"qw": 1214,
+"qh": 284,
+"qpage": 29,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+29
+],
+"apages": [
+33
+]
+},
+{
+"id": "pg11a-y5-03",
+"model": 5,
+"idx": 3,
+"title": "السؤال الثاني (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y5-03-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-03-a1.webp"
+],
+"qw": 1214,
+"qh": 516,
+"qpage": 30,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+30
+],
+"apages": [
+34
+]
+},
+{
+"id": "pg11a-y5-04",
+"model": 5,
+"idx": 4,
+"title": "السؤال الثاني (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y5-04-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-04-a1.webp"
+],
+"qw": 1214,
+"qh": 289,
+"qpage": 31,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+31
+],
+"apages": [
+35
+]
+},
+{
+"id": "pg11a-y5-05",
+"model": 5,
+"idx": 5,
+"title": "السؤال الثالث (أ)",
+"marks": 4,
+"obj": false,
+"q": "data/pg11a/pg11a-y5-05-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-05-a1.webp"
+],
+"qw": 1214,
+"qh": 495,
+"qpage": 32,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+32
+],
+"apages": [
+36
+]
+},
+{
+"id": "pg11a-y5-06",
+"model": 5,
+"idx": 6,
+"title": "السؤال الثالث (ب)",
+"marks": 3,
+"obj": false,
+"q": "data/pg11a/pg11a-y5-06-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-06-a1.webp"
+],
+"qw": 1214,
+"qh": 325,
+"qpage": 33,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+33
+],
+"apages": [
+37
+]
+},
+{
+"id": "pg11a-y5-07",
+"model": 5,
+"idx": 7,
+"title": "البنود الموضوعية",
+"marks": null,
+"obj": true,
+"q": "data/pg11a/pg11a-y5-07-q.webp",
+"a": [
+"data/pg11a/pg11a-y5-07-a1.webp",
+"data/pg11a/pg11a-y5-07-a2.webp"
+],
+"qw": 1214,
+"qh": 1508,
+"qpage": 34,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+34
+],
+"apages": [
+38,
+39
+]
+},
+{
+"id": "pg11a-y6-01",
+"model": 6,
+"idx": 1,
+"title": "السؤال الأول",
+"marks": 7,
+"obj": false,
+"q": "data/pg11a/pg11a-y6-01-q.webp",
+"a": [
+"data/pg11a/pg11a-y6-01-a1.webp"
+],
+"qw": 1214,
+"qh": 1158,
+"qpage": 35,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+35
+],
+"apages": [
+40
+]
+},
+{
+"id": "pg11a-y6-02",
+"model": 6,
+"idx": 2,
+"title": "السؤال الثاني",
+"marks": 7,
+"obj": false,
+"q": "data/pg11a/pg11a-y6-02-q.webp",
+"a": [
+"data/pg11a/pg11a-y6-02-a1.webp"
+],
+"qw": 1214,
+"qh": 1056,
+"qpage": 36,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+36
+],
+"apages": [
+41
+]
+},
+{
+"id": "pg11a-y6-03",
+"model": 6,
+"idx": 3,
+"title": "السؤال الثالث",
+"marks": 7,
+"obj": false,
+"q": "data/pg11a/pg11a-y6-03-q.webp",
+"a": [
+"data/pg11a/pg11a-y6-03-a1.webp"
+],
+"qw": 1214,
+"qh": 1406,
+"qpage": 37,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+37
+],
+"apages": [
+42
+]
+},
+{
+"id": "pg11a-y6-04",
+"model": 6,
+"idx": 4,
+"title": "البنود الموضوعية",
+"marks": null,
+"obj": true,
+"q": "data/pg11a/pg11a-y6-04-q.webp",
+"a": [
+"data/pg11a/pg11a-y6-04-a1.webp",
+"data/pg11a/pg11a-y6-04-a2.webp",
+"data/pg11a/pg11a-y6-04-a3.webp"
+],
+"qw": 1214,
+"qh": 1982,
+"qpage": 38,
+"qbox": [
+16,
+100,
+579,
+788
+],
+"qpages": [
+38,
+39
+],
+"apages": [
+43,
+44,
+45
+]
+}
+]
+}

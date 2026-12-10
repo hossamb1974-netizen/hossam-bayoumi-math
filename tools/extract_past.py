@@ -6,7 +6,8 @@ from extract import trim, SC, U, OUT
 
 SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 'f493bb12'),
         ('pg11s', 'رياضيات', 'الحادي عشر علمي', 'c0958099', '95c9bd5f'),
-        ('pg12a', 'إحصاء', 'الثاني عشر أدبي', 'a7a0d834', 'c0878292')]
+        ('pg12a', 'إحصاء', 'الثاني عشر أدبي', 'a7a0d834', 'c0878292'),
+        ('pg11a', 'إحصاء', 'الحادي عشر أدبي', '82b4ebf5', 'a6768423')]
 ORD = [('الرابع', 'الرابع'), ('أول', 'الأول'), ('الث :', 'الثالث'), ('الث\n', 'الثالث'), ('ني :', 'الثاني'), ('ني\n', 'الثاني')]
 
 def page_text(path, i):
@@ -17,7 +18,7 @@ def page_text(path, i):
 def npages(path):
     return int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', path], capture_output=True, text=True).stdout).group(1))
 def kind(t):
-    if 'ظلل' in t and ('أولا' in t or 'اولا' in t): return 'obj'
+    if 'ظلل' in t and re.search(r'أولا|اولا|أولًا|اولًا', t): return 'obj'
     if 'الحل:' in t: return 'q'
     return 'cont'
 def year(t):
@@ -32,6 +33,7 @@ def title(t):
     p = re.search(r'\(\)([abc])', t) or re.search(r'\((أ|ب|ج)\)', t)
     marks = sum(int(x) for x in re.findall(r'\((\d+)درجات?\)', t)) + 2 * t.count('(درجتين)')
     part = f'{sub.group(2)}) ({sub.group(1)}' if sub else (p.group(1) if p else None)
+    if part in ('أ', 'a') and ('(ب)' in t or '()b' in t): part = None   # both parts on one page
     return q, part, marks
 def crop_page(doc, i):
     img = doc[i].render(scale=SC).to_pil().convert('RGB')
