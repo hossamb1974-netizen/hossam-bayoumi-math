@@ -334,3 +334,9 @@ main{max-width:none;width:100%;padding-inline:max(14px,env(safe-area-inset-left)
 .wel-go{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(12px + var(--safe-b));background:linear-gradient(transparent,rgba(7,26,51,.92) 35%)}
 .wel-go .btn{width:100%;max-width:520px;margin:0 auto;background:linear-gradient(90deg,var(--blue),#1d63c4);box-shadow:0 4px 0 #0b3a7a,0 0 20px rgba(98,195,238,.35)}
 .wel{padding-top:calc(48px + var(--safe-t))!important}
+
+/* "show model answer without grading" — make it stand out */
+.peek{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:520px;margin:16px auto 0;padding:12px 16px;border-radius:14px;
+  background:#fff1f1;border:2px solid var(--red);color:var(--red);text-decoration:none;font-weight:700;font-size:18px;box-shadow:0 3px 0 #f3b5b5}
+.peek::before{content:"👁";font-size:20px}
+.peek:active{transform:scale(.98)}
