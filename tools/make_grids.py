@@ -58,6 +58,7 @@ def chart(c, ph, x0, top, W, H, xr, xstep, xgrid, xlabels, yr, ystep, ygrid, xt,
     while v <= yr[1] + 1e-6:
         c.setStrokeColorRGB(*BLUE); c.line(gx0, Y(v), gx0 + gw, Y(v)); v += ygrid
     c.setStrokeColorRGB(*DARK); c.setLineWidth(1.3); c.line(gx0, gyb, gx0 + gw + 4, gyb); c.line(gx0, gyb, gx0, gyb + gh + 4)
+    if BLANK: return
     c.setFillColorRGB(*INK)
     for v in xlabels: num(c, v, X(v), gyb - 12, 10)
     v = yr[0]
@@ -65,12 +66,30 @@ def chart(c, ph, x0, top, W, H, xr, xstep, xgrid, xlabels, yr, ystep, ygrid, xt,
         num(c, int(v), gx0 - 4, Y(v) - 3.5, 10, 'r'); v += ystep
     img, w, h = label_img(xt, 11.5); c.drawImage(img, gx0 + gw / 2 - w / 2, gyb - 30, w, h, mask='auto')
     img, w, h = label_img(yt, 11.5, rotate=True); c.drawImage(img, x0 - 4, gyb + gh / 2 - h / 2, w, h, mask='auto')
+BLANK = True   # students write the scale and axis titles themselves
 CHARTS = {  # page: (xr, xstep, xgrid, xlabels, yr, ystep, ygrid, x title, y title)
     24: ((10, 60), 10, 5, [15, 25, 35, 45, 55], (0, 10), 2, 1, 'مركز الفئة', 'عدد الدول'),
     25: ((10, 35), 5, 2.5, [10, 15, 20, 25, 30, 35], (0, 14), 2, 1, 'الزمن بالدقائق', 'عدد المتعلّمين'),
     30: ((60, 100), 10, 5, [60, 70, 80, 90, 100], (0, 36), 4, 2, 'أسعار الأسهم بالدولار', 'عدد الشركات'),
 }
-GRID_R = {(22, 2): 13}   # exercise 6 needs ±12 (dilation by 2)
+GRID_R = {}   # all exercises use the same ±7 grid (teacher's choice)
+def boxplot(c, ph, x0, x1, top, lo, hi, five, title):
+    """Large, clear box-and-whisker plot over a number line lo..hi; top = pdfplumber y of the title."""
+    u = (x1 - x0) / (hi - lo); X = lambda v: x0 + (v - lo) * u; Y = lambda t: ph - t
+    img, w, h = label_img(title, 13); c.drawImage(img, (x0 + x1) / 2 - w / 2, Y(top + 16), w, h, mask='auto')
+    mn, q1, md, q3, mx = five; yb0, yb1 = top + 38, top + 66; ym = (yb0 + yb1) / 2
+    c.setFillColorRGB(*INK)
+    for v in five: num(c, v, X(v), Y(top + 34), 12)
+    c.setStrokeColorRGB(0.12, 0.25, 0.55); c.setLineWidth(1.6)
+    c.line(X(mn), Y(ym), X(q1), Y(ym)); c.line(X(q3), Y(ym), X(mx), Y(ym))
+    for v in (mn, mx): c.line(X(v), Y(yb0 + 8), X(v), Y(yb1 - 8))
+    c.setFillColorRGB(0.74, 0.85, 0.95); c.rect(X(q1), Y(yb1), X(q3) - X(q1), yb1 - yb0, stroke=1, fill=1)
+    c.setLineWidth(2.4); c.line(X(md), Y(yb0), X(md), Y(yb1))
+    ya = top + 80
+    c.setStrokeColorRGB(*DARK); c.setLineWidth(1.2); c.line(X(lo), Y(ya), X(hi), Y(ya))
+    c.setFillColorRGB(*INK)
+    for v in range(lo, hi + 1):
+        c.line(X(v), Y(ya - 4), X(v), Y(ya + 4)); num(c, v, X(v), Y(ya + 15), 11.5)
 def text_bottom(pg, cb, gs):
     ch = [c for c in pg.chars if cb[1] < c['top'] < cb[3] and not any(g['x0'] - 15 < c['x0'] < g['x1'] + 15 and g['top'] - 15 < c['top'] < g['bottom'] + 15 for g in gs)]
     ln = [r for r in pg.rects + pg.lines if cb[1] < r['top'] < cb[3] and r['bottom'] < cb[3] - 2 and r['width'] < 500 and not any(g['x0'] - 15 < r['x0'] < g['x1'] + 15 and g['top'] - 15 < r['top'] < g['bottom'] + 15 for g in gs)]
@@ -86,6 +105,12 @@ def run(src, dst):
     S = min(cb[3] - tb - 20 for _, _, cb, tb in slots)
     S = min(S, 250)
     print('grid size', round(S, 1), 'pt =', round(S / 72 * 2.54, 1), 'cm')
+    # page 26: replace the small box plot with a big, readable one
+    pg = pl.pages[25]; page = pdf.pages[25]; ph = float(pg.height)
+    buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(float(pg.width), ph))
+    c.setFillColorRGB(1, 1, 1); c.rect(170, ph - 258, 260, 258 - 183, stroke=0, fill=1)
+    boxplot(c, ph, 105, 550, 186, 0, 15, (0, 2, 4, 10, 15), 'عدد الزيارات')
+    c.save(); buf.seek(0); ov = pikepdf.open(buf); page.add_overlay(ov.pages[0], pikepdf.Rectangle(*[float(v) for v in page.mediabox]))
     for pn in (20, 21, 22, 24, 25, 30):
         pg = pl.pages[pn - 1]; page = pdf.pages[pn - 1]; ph = float(pg.height)
         buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(float(pg.width), ph))
@@ -94,7 +119,7 @@ def run(src, dst):
                 c.setFillColorRGB(1, 1, 1); c.rect(g['x0'] - 14, ph - g['bottom'] - 14, g['x1'] - g['x0'] + 28, g['bottom'] - g['top'] + 28, stroke=0, fill=1)
             for p_, k, cb, tb in slots:
                 if p_ != pn: continue
-                top = tb + (cb[3] - tb - S) / 2; x0 = cb[2] - 16 - S
+                top = tb + (cb[3] - tb - S) / 2; x0 = cb[0] + 16   # grid on the left
                 R = GRID_R.get((pn, k), 7)
                 coord_grid(c, ph, x0, top, S, R, 1 if R <= 7 else 2)
         else:
