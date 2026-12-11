@@ -7,7 +7,7 @@ def page_cards(pg):
     return _dedupe(cs)
 def _cards(src):
     return [c for c in src if c.get('fill') and tuple(c.get('non_stroking_color') or ())==(1.0,1.0,1.0)
-        and c['width']>400 and c['height']>25 and c['top']>90 and c['bottom']<805]
+        and c['width']>400 and c['height']>25 and c['top']>90 and c['bottom']<float(__import__('os').environ.get('CARD_MAXB',805))]
 def _dedupe(cs):
     out=[]
     for c in sorted(cs,key=lambda c:(c['top'],-c['height'])):

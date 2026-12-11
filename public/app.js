@@ -261,7 +261,8 @@ function home(key, section) {
     <div class="grid models">${models.map(m => {
       const us = s.units.filter(x => x.model === m), d = us.filter(x => R[x.id]).length;
       return `<a class="card model" href="#/s/${key}/m/${m}"><div class="ic">${AR(m)}</div>
-        ${section === 'past' ? `<b style="color:var(--navy)">${esc((s.models && s.models[m] || '').replace('اختبار ', ''))}</b><small class="uname">اختبار الفترة الأولى</small>`
+        ${s.mlabels ? `<b style="color:var(--navy)">${esc(s.mlabels[m] || '')}</b>${s.models && s.models[m] ? `<small class="uname">${esc(s.models[m])}</small>` : ''}`
+          : section === 'past' ? `<b style="color:var(--navy)">${esc((s.models && s.models[m] || '').replace('اختبار ', ''))}</b><small class="uname">اختبار الفترة الأولى</small>`
           : `<b style="color:var(--navy)">${unitWord} ${(section === 'review' ? ORD : ORDM)[m] || AR(m)}</b>${s.models && s.models[m] ? `<small class="uname">${esc(s.models[m])}</small>` : ''}`}<small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
         <div class="prog" style="width:80%"><i style="width:${(d / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
     </div>`}</main>`;

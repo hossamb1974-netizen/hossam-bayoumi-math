@@ -3,7 +3,7 @@ import json, os
 from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'))
 sets = []
-for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a', 'rg10', 'rg10p', 'rg11s', 'rg11a', 'rg12s', 'rg12a', 'pg11s', 'pg12s', 'pg11a', 'pg12a', 'rm9', 'rm6']:
+for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a', 'rg10', 'rg10p', 'rg11s', 'rg11a', 'rg12s', 'rg12a', 'pg11s', 'pg12s', 'pg11a', 'pg12a', 'rm9', 'rm6', 'pm7']:
     if not os.path.exists(f'data/{k}.json'): continue
     d = json.load(open(f'data/{k}.json'))
     units = []
@@ -12,6 +12,6 @@ for k in ['g10', 'g11s', 'g11a', 'g12s', 'g12a', 'rg10', 'rg10p', 'rg11s', 'rg11
         x['as'] = [list(Image.open(p).size) for p in u['a']]
         if u['title'].startswith(('بند', 'البنود', 'بنود')): x['obj'] = 1
         units.append(x)
-    sets.append(dict(key=k, stage=d.get('stage', 'sec'), section=d.get('section', 'exams'), subject=d['subject'], grade=d['grade'], models=d.get('models'), units=units))
+    sets.append(dict(key=k, stage=d.get('stage', 'sec'), section=d.get('section', 'exams'), subject=d['subject'], grade=d['grade'], models=d.get('models'), units=units, **({'mlabels': d['mlabels']} if d.get('mlabels') else {})))
 json.dump(dict(teacher='أ. حسام بيومي', year='2026-2027', sets=sets), open('data/catalog.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('questions:', sum(len(s['units']) for s in sets))

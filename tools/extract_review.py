@@ -14,8 +14,15 @@ SETS = [  # key, subject, grade, questions-pdf prefix, solved-pdf prefix
  ('rg12a', 'إحصاء',   'الثاني عشر أدبي', '0416060d', '524fabd8'),
  ('rm9',   'رياضيات', 'الصف التاسع',     'rm9clean', '7012fe4b'),
  ('rm6',   'رياضيات', 'الصف السادس',     '3f45757e', '766a973c'),
+ ('pm7',   'رياضيات', 'الصف السابع',     '61e7ee6d', 'fbdf36c4'),
 ]
-MID = {'rm9', 'rm6'}
+MID = {'rm9', 'rm6', 'pm7'}
+SECTION = {'pm7': 'past'}
+# sets whose header text can't be read (broken font): units by page range, titles by order
+PAGEMAP = {'pm7': {1: (2, 14), 2: (15, 25), 3: (26, 34), 4: (35, 36), 5: (37, 38)}}
+PNAMES = {'pm7': {1: 'ربط الحساب بالجبر', 2: 'القياس والمجسمات', 3: 'هندسة التحويلات وعلم الإحصاء', 4: 'الصح والخطأ', 5: 'اختيار من متعدد'}}
+PLABELS = {'pm7': {1: 'الوحدة الثانية', 2: 'الوحدة الثالثة', 3: 'الوحدة الرابعة', 4: 'البنود الموضوعية', 5: 'البنود الموضوعية'}}
+POBJ = {('pm7', 35): ('صح وخطأ', 1, 4), ('pm7', 36): ('صح وخطأ', 5, 8), ('pm7', 37): ('اختيار من متعدد', 1, 7), ('pm7', 38): ('اختيار من متعدد', 8, 13)}
 ORDW = {'الأولى': 1, 'الاولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6}
 UNAME = {('rm9', 2): 'التحليل والمعادلات', ('rm9', 3): 'الحدوديات النسبية - الهندسة الإحداثية', ('rm9', 4): 'هندسة التحويلات - الإحصاء والاحتمال',
          ('rm6', 2): 'الهندسة', ('rm6', 3): 'الكسور', ('rm6', 4): 'العمليات على الكسور'}
@@ -61,11 +68,13 @@ def run(key, subj, grade, qf, af):
         else:
             if nm and nm not in names.values(): names[len(names) + 1] = nm
             if nm: cur = [k for k, v in names.items() if v == nm][0]
+        if key in PAGEMAP:
+            cur = next(m for m, (a, b) in PAGEMAP[key].items() if a <= i + 1 <= b)
         if cur is None: continue
         qimg = qd[i].render(scale=SC).to_pil().convert('RGB'); aimg = ad[i].render(scale=SC).to_pil().convert('RGB')
         for qb, ab in zip(qc, ac):
             hdr = text_in(apg, ab, 34)
-            def box(b, pad=3): return tuple(int(v * SC) for v in (b[0] - pad, b[1] - pad, b[2] + 8, b[3] + pad))
+            def box(b, pad=3): return tuple(int(v * SC) for v in (b[0] - pad, b[1] - pad, b[2] + 8, min(b[3] + pad, 798)))
             qcrop, acrop = qimg.crop(box(qb)), aimg.crop(box(ab))
             bot = ink_bottom(qcrop, int(36 * SC), int((min(qb[3], 784) - qb[1]) * SC))
             if bot is None:
@@ -74,12 +83,16 @@ def run(key, subj, grade, qf, af):
             qcrop = qcrop.crop((0, 0, qcrop.width, min(qcrop.height, bot + int(14 * SC))))
             n = sum(1 for u in units if u['model'] == cur) + 1
             title, objective = card_title(hdr, n)
+            if key in PAGEMAP:
+                o = POBJ.get((key, i + 1))
+                if o: title, objective = f'بنود موضوعية: {o[0]} ({o[1]} - {o[2]})', True
+                else: title, objective = f'تدريب {n}', False
             if 'بنود موضوعية' in fix(hdr):
                 objective = True; rng = OBJ.get((key, cur), [])
                 k = sum(1 for u in units if u['model'] == cur and u.get('obj_n')); r = rng[k] if k < len(rng) else None
                 title = f'بنود موضوعية ({r[0]} - {r[1]})' if r else 'بنود موضوعية'
             units.append(dict(id=f'{key}-u{cur}-{n:02d}', model=cur, idx=n, header=fix(hdr), title=title,
-                              marks=(r[1] - r[0] + 1 if objective and 'بنود موضوعية' in fix(hdr) and r else None if objective else 4),
+                              marks=(POBJ[(key, i + 1)][2] - POBJ[(key, i + 1)][1] + 1 if (key, i + 1) in POBJ else r[1] - r[0] + 1 if objective and 'بنود موضوعية' in fix(hdr) and r else None if objective else 4),
                               marks_default=not objective, obj_n=bool(objective and 'بنود موضوعية' in fix(hdr)),
                               pages=[i + 1], _q=qcrop, _a=[acrop], qbox=list(qb), qpage=i + 1))
     for u in units:
@@ -89,7 +102,9 @@ def run(key, subj, grade, qf, af):
         for k, im in enumerate(u.pop('_a')):
             p = f'data/{key}/{u["id"]}-a{k + 1}.webp'; trim(im).save(os.path.join(OUT, '..', p), 'WEBP', quality=72); u['a'].append(p)
         u['qw'], u['qh'] = u['_q'].size; del u['_q']
-    return dict(key=key, stage='mid' if key in MID else 'sec', section='review', subject=subj, grade=grade, models={str(k): v for k, v in names.items()}, units=units)
+    if key in PAGEMAP: names = dict(PNAMES[key])
+    extra = dict(mlabels={str(k): v for k, v in PLABELS[key].items()}) if key in PLABELS else {}
+    return dict(key=key, stage='mid' if key in MID else 'sec', section=SECTION.get(key, 'review'), **extra, subject=subj, grade=grade, models={str(k): v for k, v in names.items()}, units=units)
 if __name__ == '__main__':
     keys = sys.argv[1:] or [s[0] for s in SETS]
     for s in SETS:
