@@ -65,6 +65,14 @@ function bar(title, sub, back) {
   </header>`;
 }
 
+// show the "tap to enlarge" hint only on images that were shrunk to fit the screen
+function markBig(root) {
+  root.querySelectorAll('.paper img').forEach(im => {
+    const chk = () => { const p = im.parentElement; if (im.naturalWidth && im.clientWidth < Math.min(im.naturalWidth, p.clientWidth) - 24) p.classList.add('big'); };
+    im.complete ? chk() : im.addEventListener('load', chk, { once: true });
+  });
+}
+
 /* ---------------- screens ---------------- */
 const APP = 'تطبيق YES · أ. حسام بيومي';
 const HAND = `<svg class="hand3d" viewBox="0 0 140 160" aria-hidden="true"> <defs> <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#e4f7b8"/><stop offset=".45" stop-color="#9fd651"/><stop offset="1" stop-color="#4f8f1f"/> </linearGradient> <linearGradient id="gf" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#d8f3a0"/><stop offset=".55" stop-color="#97d04a"/><stop offset="1" stop-color="#5b9a26"/> </linearGradient> <linearGradient id="cuff" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#f2b31b"/><stop offset="1" stop-color="#b97d00"/> </linearGradient> <radialGradient id="glow" cx=".5" cy=".5" r=".5"> <stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/> </radialGradient> <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0b3d23" flood-opacity=".35"/></filter> </defs> <circle cx="70" cy="74" r="66" fill="url(#glow)"/> <g filter="url(#sh)" stroke="#0f4f30" stroke-width="3.2" stroke-linejoin="round"> <g transform="rotate(-16 50 92)"> <rect x="38" y="14" width="25" height="86" rx="12.5" fill="url(#gf)"/> <path d="M44 24 q4 -6 10 -2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/> <path d="M41 62 h19" stroke="#2e6d17" stroke-opacity=".35" stroke-width="2" fill="none"/> </g> <g transform="rotate(12 82 92)"> <rect x="70" y="8" width="25" height="92" rx="12.5" fill="url(#gf)"/> <path d="M76 18 q4 -6 10 -2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/> <path d="M73 58 h19" stroke="#2e6d17" stroke-opacity=".35" stroke-width="2" fill="none"/> </g> <rect x="30" y="72" width="82" height="62" rx="28" fill="url(#gl)"/> <rect x="80" y="76" width="34" height="22" rx="11" fill="url(#gf)"/> <rect x="84" y="96" width="30" height="20" rx="10" fill="url(#gf)"/> <path d="M30 104 C 34 88, 66 84, 84 92 C 92 96, 90 108, 80 108 C 64 108, 48 112, 40 120 Z" fill="url(#gf)"/> <path d="M44 98 q16 -8 32 -4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/> <rect x="34" y="126" width="74" height="24" rx="9" fill="url(#cuff)"/> <path d="M38 134 h66" stroke="#fff4c2" stroke-width="3" stroke-linecap="round" fill="none"/> </g> <g fill="#ffd35a" stroke="#b97d00" stroke-width="1.2"> <path class="sp s1" d="M18 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/> <path class="sp s2" d="M120 24 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z"/> <path class="sp s3" d="M124 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/> </g> </svg>`;
@@ -286,7 +294,7 @@ function question(id) {
   $root.innerHTML = bar(u.title, `${s.grade} · ${s.section !== 'exams' && s.section ? (s.models && s.models[u.model] || '') : 'النموذج ' + ORDM[u.model]}`, `#/s/${s.key}/m/${u.model}`) + `<main>
     <div class="qhead"><span class="tag">${esc(u.title)}</span>
       ${u.marks ? `<span class="mk">الدرجة الكاملة: ${AR(u.marks)}</span>` : ''}${R ? badge(R) : ''}</div>
-    <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}"></div>
+    <div class="paper"><img class="zoomable" src="${u.q}" alt="${esc(u.title)}" width="${u.qw}" height="${u.qh}"><span class="zhint">🔍 اضغط للتكبير</span></div>
 
     ${u.obj ? `<section class="objbox"><div class="h2" style="margin:0 0 6px">اختر الإجابة</div>
       <p class="objhint">اضغط على اختيارك وستعرف فوراً إن كان صحيحاً ولماذا.</p><div id="objitems"><div class="loading"><div class="spin"></div>جاري التجهيز…</div></div></section>
@@ -310,6 +318,7 @@ function question(id) {
     ${prev ? `<a class="btn btn-ghost" href="#/q/${prev.id}">→ السابق</a>` : ''}
   </nav>`;
   $root.querySelector('.paper img').onclick = e => zoom(e.target.src);
+  markBig($root);
   const onFiles = async e => {
     const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length); e.target.value = '';
     for (const f of files) { try { photos.push(await compress(f)); } catch { toast('تعذّر قراءة الصورة'); } }
@@ -445,8 +454,9 @@ function showModel(u, peek) {
   let box = document.getElementById('model');
   if (!box) { box = document.createElement('section'); box.id = 'model'; box.className = 'model-ans'; document.getElementById('out').after(box); }
   box.innerHTML = `<div class="h2">الإجابة النموذجية${u.marks ? ` (${AR(u.marks)} ${u.marks > 2 && u.marks < 11 ? 'درجات' : 'درجة'})` : ''}</div>
-    ${u.a.map((a, k) => { const [w, h] = (u.as || [])[k] || [0, 0]; return `<div class="paper" style="margin-bottom:10px"><img class="zoomable" src="${a}" alt="الإجابة النموذجية" loading="lazy"${w ? ` width="${w}" height="${h}"` : ''}></div>`; }).join('')}`;
+    ${u.a.map((a, k) => { const [w, h] = (u.as || [])[k] || [0, 0]; return `<div class="paper" style="margin-bottom:10px"><img class="zoomable" src="${a}" alt="الإجابة النموذجية" loading="lazy"${w ? ` width="${w}" height="${h}"` : ''}><span class="zhint">🔍 اضغط للتكبير</span></div>`; }).join('')}`;
   box.querySelectorAll('img').forEach(im => im.onclick = () => zoom(im.src));
+  markBig(box);
   const pk = document.getElementById('peek'); if (pk) pk.remove();
   if (peek) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

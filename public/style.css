@@ -371,3 +371,9 @@ main{max-width:none;width:100%;padding-inline:max(14px,env(safe-area-inset-left)
 .tgq-c.mid .tgq-t{background:var(--blue)}
 .tgq-c img{width:100%;max-width:200px;aspect-ratio:1;border-radius:10px}
 .tgq-u{font-weight:800;color:var(--navy);font-size:14px;letter-spacing:.3px}
+/* question & answer images fit one screen (no long scrolling); tap to enlarge */
+.paper{position:relative}
+.paper img{width:auto!important;max-width:100%;height:auto;max-height:calc(100dvh - 235px);object-fit:contain;margin:0 auto!important}
+.paper .zhint{display:none;position:absolute;bottom:8px;left:8px;background:rgba(11,36,71,.85);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+.zoom img{width:100%;max-width:1000px}
+.paper.big .zhint{display:block}
