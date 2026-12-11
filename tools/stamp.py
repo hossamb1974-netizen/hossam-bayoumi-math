@@ -36,7 +36,8 @@ def draw_stamp(c, url, W, x, ytop, ph):
     c.drawImage(ImageReader(io.BytesIO(label_png(W))), x+1.2, y+1.2, width=lw, height=lh)
 def stamp_img(url, W):
     return None, W, W*1.27
-def blank(a, sc, x, y, w, h):
+def blank(a, sc, x, y, w, h, m=float(os.environ.get('STAMP_MARGIN', 0))):
+    x, y, w, h = x-m, y-m, w+2*m, h+2*m
     r=a[int(y*sc):int((y+h)*sc), int(x*sc):int((x+w)*sc)]
     return r.size and (r<235).mean() < 0.002
 def place(a, sc, b, W, H, frac=0.45):
