@@ -84,6 +84,7 @@ function landing() {
       <h1 class="sr">تطبيق YES — أ. حسام بيومي</h1>
       <div class="logo"><img src="img/logo.png" alt="تطبيق YES — أ. حسام بيومي"></div>
       <div class="cv-sub">اختبارات · مراجعات · تصحيح · دعم فوري</div>
+      <div class="cv-stages">🎓 المرحلة الثانوية · 📘 المرحلة المتوسطة</div>
       <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
       <div class="cv-foot">
         <div class="cv-side">
@@ -124,18 +125,43 @@ async function share() {
 }
 
 const TABNAME = { g10: 'العاشر', g10p: '١٠ مسارات', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
-const SECTIONS = [
-  { id: 'exams', name: 'الاختبارات', route: 'home', icon: '📝' },
-  { id: 'review', name: 'المراجعة النهائية', route: 'review', icon: '📚' },
-  { id: 'past', name: 'الاختبارات السابقة', route: 'past', icon: '🗂️' },
-  { id: 'lessons', name: 'الشروحات', route: 'lessons', icon: '🎬' }];
-const GRADES = ['العاشر', 'الحادي عشر علمي', 'الحادي عشر أدبي', 'الثاني عشر علمي', 'الثاني عشر أدبي'];
+const ALL_SECTIONS = {
+  exams: { id: 'exams', name: 'الاختبارات', route: 'home', icon: '📝' },
+  review: { id: 'review', name: 'المراجعة النهائية', route: 'review', icon: '📚' },
+  past: { id: 'past', name: 'الاختبارات السابقة', route: 'past', icon: '🗂️' },
+  lessons: { id: 'lessons', name: 'الشروحات', route: 'lessons', icon: '🎬' } };
+const STAGES = {
+  sec: { id: 'sec', name: 'المرحلة الثانوية', short: 'الثانوي', icon: '🎓', grades: 'العاشر · الحادي عشر · الثاني عشر',
+         sections: ['exams', 'review', 'past', 'lessons'] },
+  mid: { id: 'mid', name: 'المرحلة المتوسطة', short: 'المتوسط', icon: '📘', grades: 'السادس · السابع · الثامن · التاسع',
+         sections: ['review', 'past', 'lessons'], names: { past: 'اختبارات السنة السابقة' } } };
+const MID_GRADES = ['السادس', 'السابع', 'الثامن', 'التاسع'];
+const GRADES = ['العاشر', 'الحادي عشر علمي', 'الحادي عشر أدبي', 'الثاني عشر علمي', 'الثاني عشر أدبي', ...MID_GRADES];
+const stageOf = set => set.stage || 'sec';
+const curStage = () => { const st = store.get('hb-stage'); if (STAGES[st]) return st; const u = user(); return u && MID_GRADES.includes(u.grade) ? 'mid' : 'sec'; };
+const sectionsOf = st => STAGES[st].sections.map(id => ({ ...ALL_SECTIONS[id], name: (STAGES[st].names || {})[id] || ALL_SECTIONS[id].name }));
+const SECTIONS = Object.values(ALL_SECTIONS);
+
+function stages() {
+  setTitle('اختر المرحلة');
+  const u = user() || {}, first = (u.name || '').split(' ')[0];
+  $root.innerHTML = `<div class="cover"><div class="blob"></div><div class="arc a1"></div><div class="cube"></div>
+    <div class="cv-in stg">
+      <div class="logo" style="height:min(26dvh,220px)"><img src="img/logo.png" alt="تطبيق YES" style="height:100%;width:auto;max-width:100%;object-fit:contain"></div>
+      <div class="wel-hi" style="text-align:center;font-size:30px">${first ? `اختر مرحلتك يا ${esc(first)}` : 'اختر مرحلتك الدراسية'}</div>
+      <div class="stg-list">${Object.values(STAGES).map(st => {
+        const n = CAT.sets.filter(x => stageOf(x) === st.id).reduce((a, x) => a + x.units.length, 0);
+        return `<a class="stg-card" href="#/stage/${st.id}"><span class="stg-ic">${st.icon}</span><span class="stg-tx"><b>${st.name}</b><small>${st.grades}</small>
+          <em>${n ? `${AR(n)} سؤال` : 'قريباً'}</em></span><span class="stg-go">‹</span></a>`; }).join('')}</div>
+    </div></div>`;
+}
+
 
 function welcome() {
   setTitle('أهلاً بك');
   const u = user(), first = u ? u.name.split(' ')[0] : '';
   $root.innerHTML = `<div class="cover"><div class="blob"></div><div class="arc a1"></div><div class="cube"></div>
-    <a class="skip" href="#/home">تخطي ←</a>
+    <a class="skip" href="#/stages">تخطي ←</a>
     <div class="cv-in wel">
       <div class="wel-head">
         <div class="cv-photo" style="width:96px;height:122px"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
@@ -143,14 +169,14 @@ function welcome() {
       </div>
       <p class="wel-msg">عزيزي الطالب، صممت لك هذا البرنامج ليكون معك خطوة بخطوة في مذاكرتك، تحل وتصحح لنفسك وتعرف مستواك أولاً بأول.</p>
       <div class="wel-steps">
-        <div><span>١</span><p><b>اختر السؤال</b>من القسم والصف، أو امسح كود الـ QR الموجود بجانب السؤال في المذكرة.</p></div>
+        <div><span>١</span><p><b>اختر السؤال</b>من المرحلة والقسم والصف، أو امسح كود الـ QR الموجود بجانب السؤال في المذكرة.</p></div>
         <div><span>٢</span><p><b>حلّ في ورقتك</b>اكتب خطوات الحل كاملة وبخط واضح.</p></div>
         <div><span>٣</span><p><b>صوّر حلك وارفعه</b>وخذ درجتك فوراً مع تصحيح كل خطوة والإجابة النموذجية.</p></div>
         <div><span>٤</span><p><b>الأسئلة الموضوعية</b>اضغط على اختيارك مباشرة لتعرف إن كان صحيحاً ولماذا.</p></div>
       </div>
       <div class="wel-wish">أتمنى لكم جميعاً النجاح والتوفيق، وأن تستفيدوا من البرنامج أقصى استفادة 🌟
         <div class="wel-sign">أ. حسام بيومي</div></div>
-      <div class="wel-go"><a class="btn btn-navy" href="#/home">يلا نبدأ ▶</a></div>
+      <div class="wel-go"><a class="btn btn-navy" href="#/stages">يلا نبدأ ▶</a></div>
     </div></div>`;
 }
 
@@ -163,7 +189,7 @@ function register(next) {
       <h2 class="cv-bar" style="margin-top:16px">${u.name ? 'تعديل بياناتك' : 'أهلاً بك'}</h2>
       <form class="reg" id="reg" novalidate>
         <label>اسمك<input name="name" autocomplete="given-name" required value="${esc(u.name || '')}" placeholder="اكتب اسمك"></label>
-        <label>الصف<select name="grade" required><option value="">اختر صفك</option>${GRADES.map(g => `<option${u.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
+        <label>الصف<select name="grade" required><option value="">اختر صفك</option><optgroup label="المرحلة الثانوية">${GRADES.filter(g => !MID_GRADES.includes(g)).map(g => `<option${u.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</optgroup><optgroup label="المرحلة المتوسطة">${MID_GRADES.map(g => `<option${u.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</optgroup></select></label>
         <div class="err hidden" id="regerr"></div>
         <button class="btn btn-navy" type="submit" id="regbtn">دخول ▶</button>
         <p class="regnote">بياناتك تظهر لأستاذك فقط لمتابعة مستواك.</p>
@@ -180,6 +206,7 @@ function register(next) {
     track('register');
     const key = { 'العاشر': 'g10', 'الحادي عشر علمي': 'g11s', 'الحادي عشر أدبي': 'g11a', 'الثاني عشر علمي': 'g12s', 'الثاني عشر أدبي': 'g12a' }[grade];
     if (key && !store.get('hb-tab')) store.set('hb-tab', key);
+    store.set('hb-stage', MID_GRADES.includes(grade) ? 'mid' : 'sec');
     const target = next && !/^#\/?(register)?$/.test(next) ? next : '#/home';
     store.set('hb-next', null);
     if (location.hash === target) route(); else location.hash = target;
@@ -187,10 +214,13 @@ function register(next) {
 }
 
 function home(key, section) {
-  section = section || 'exams';
-  const sec = SECTIONS.find(s => s.id === section);
-  const sets = CAT.sets.filter(s => (s.section || 'exams') === section);
-  const tabKey = 'hb-tab-' + section;
+  const ks = CAT.sets.find(x => x.key === key);
+  if (ks) store.set('hb-stage', stageOf(ks));
+  const stage = curStage(), STG = STAGES[stage], SECS = sectionsOf(stage);
+  if (!section || !STG.sections.includes(section)) section = STG.sections[0];
+  const sec = SECS.find(s => s.id === section);
+  const sets = CAT.sets.filter(s => (s.section || 'exams') === section && stageOf(s) === stage);
+  const tabKey = 'hb-tab-' + stage + '-' + section;
   if (!sets.find(s => s.key === key)) key = store.get(tabKey) || store.get('hb-tab');
   if (!sets.find(s => s.key === key)) key = sets[0] && sets[0].key;
   if (key) store.set(tabKey, key);
@@ -207,10 +237,10 @@ function home(key, section) {
       ${isTeacher() ? '<a class="iconbtn" href="admin.html" aria-label="الإحصائيات" title="الإحصائيات">📊</a>' : ''}
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
     </header><main>
-    <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>اختر القسم والصف، أو امسح كود أي سؤال</small></div>
-      <a class="mini" href="#/register">بياناتي</a></div>
-    <div class="seg">${SECTIONS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}"><i>${x.icon}</i>${x.name}</a>`).join('')}</div>
-    ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>${section === 'lessons' ? 'سيتم إضافة الشروحات قريباً بإذن الله. وحتى ذلك الحين تابع شروحات الأستاذ على قناة اليوتيوب.' : 'سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.'}</p>
+    <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>${STG.icon} ${STG.name}</small></div>
+      <div class="hero-act"><a class="mini" href="#/stages">تغيير المرحلة</a><a class="mini" href="#/register">بياناتي</a></div></div>
+    <div class="seg seg${SECS.length}">${SECS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}"><i>${x.icon}</i>${x.name}</a>`).join('')}</div>
+    ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>${stage === 'mid' && section !== 'lessons' ? `جاري تجهيز ${esc(sec.name)} لطلاب ${STG.name} وسيتم إضافتها قريباً بإذن الله.` : section === 'lessons' ? 'سيتم إضافة الشروحات قريباً بإذن الله. وحتى ذلك الحين تابع شروحات الأستاذ على قناة اليوتيوب.' : 'سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.'}</p>
         ${section === 'lessons' ? `<a class="btn btn-gold" href="${YT}" target="_blank" rel="noopener">قناة اليوتيوب</a>` : `<a class="btn btn-gold" href="${TG}" target="_blank" rel="noopener">قناة التيليجرام</a>`}</div>` : `
     <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^[rp]/, '')] || x.grade)}</a>`).join('')}</nav>
     <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
@@ -230,7 +260,7 @@ function modelView(key, m) {
   m = +m; setTitle(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`);
   const R = results();
   const us = s.units.filter(u => u.model === m);
-  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : s.section === 'past' ? ' · الاختبارات السابقة' : ''}`, `#/${s.section === 'review' ? 'review' : 'home'}/${key}`) + `<main>
+  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : s.section === 'past' ? ' · الاختبارات السابقة' : ''}`, `#/${(ALL_SECTIONS[s.section || 'exams'] || ALL_SECTIONS.exams).route}/${key}`) + `<main>
     <div class="h2">الأسئلة</div>
     <div class="grid">${us.map((u, i) => `<a class="card qitem" href="#/q/${u.id}">
       <div class="num">${AR(i + 1)}</div>
@@ -424,6 +454,8 @@ function route() {
   if (p[0] === 'welcome') return welcome();
   if (!user()) { store.set('hb-next', location.hash); return register(location.hash); }
   store.set('hb-next', null);
+  if (p[0] === 'stages') return stages();
+  if (p[0] === 'stage') { if (STAGES[p[1]]) store.set('hb-stage', p[1]); return (location.hash = '#/' + ALL_SECTIONS[STAGES[curStage()].sections[0]].route); }
   if (p[0] === 'home') return home(p[1], 'exams');
   if (p[0] === 'review') return home(p[1], 'review');
   if (p[0] === 'past') return home(p[1], 'past');
