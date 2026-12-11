@@ -70,6 +70,8 @@ const APP = 'تطبيق YES · أ. حسام بيومي';
 const HAND = `<svg class="hand3d" viewBox="0 0 140 160" aria-hidden="true"> <defs> <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#e4f7b8"/><stop offset=".45" stop-color="#9fd651"/><stop offset="1" stop-color="#4f8f1f"/> </linearGradient> <linearGradient id="gf" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#d8f3a0"/><stop offset=".55" stop-color="#97d04a"/><stop offset="1" stop-color="#5b9a26"/> </linearGradient> <linearGradient id="cuff" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#f2b31b"/><stop offset="1" stop-color="#b97d00"/> </linearGradient> <radialGradient id="glow" cx=".5" cy=".5" r=".5"> <stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/> </radialGradient> <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0b3d23" flood-opacity=".35"/></filter> </defs> <circle cx="70" cy="74" r="66" fill="url(#glow)"/> <g filter="url(#sh)" stroke="#0f4f30" stroke-width="3.2" stroke-linejoin="round"> <g transform="rotate(-16 50 92)"> <rect x="38" y="14" width="25" height="86" rx="12.5" fill="url(#gf)"/> <path d="M44 24 q4 -6 10 -2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/> <path d="M41 62 h19" stroke="#2e6d17" stroke-opacity=".35" stroke-width="2" fill="none"/> </g> <g transform="rotate(12 82 92)"> <rect x="70" y="8" width="25" height="92" rx="12.5" fill="url(#gf)"/> <path d="M76 18 q4 -6 10 -2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/> <path d="M73 58 h19" stroke="#2e6d17" stroke-opacity=".35" stroke-width="2" fill="none"/> </g> <rect x="30" y="72" width="82" height="62" rx="28" fill="url(#gl)"/> <rect x="80" y="76" width="34" height="22" rx="11" fill="url(#gf)"/> <rect x="84" y="96" width="30" height="20" rx="10" fill="url(#gf)"/> <path d="M30 104 C 34 88, 66 84, 84 92 C 92 96, 90 108, 80 108 C 64 108, 48 112, 40 120 Z" fill="url(#gf)"/> <path d="M44 98 q16 -8 32 -4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/> <rect x="34" y="126" width="74" height="24" rx="9" fill="url(#cuff)"/> <path d="M38 134 h66" stroke="#fff4c2" stroke-width="3" stroke-linecap="round" fill="none"/> </g> <g fill="#ffd35a" stroke="#b97d00" stroke-width="1.2"> <path class="sp s1" d="M18 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/> <path class="sp s2" d="M120 24 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z"/> <path class="sp s3" d="M124 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/> </g> </svg>`;
 const YES3D = `<svg class="yes3d" viewBox="0 0 160 84" aria-label="YES" direction="ltr"><defs><linearGradient id="yf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#f29a00"/></linearGradient></defs><g transform="rotate(-7 80 46)" direction="ltr" text-anchor="start" font-family="Changa,sans-serif" font-weight="800" font-size="60"><g fill="#0b3d23"><text x="10" y="66" transform="translate(6 7)">YES</text><text x="10" y="66" transform="translate(5 6)">YES</text><text x="10" y="66" transform="translate(4 5)">YES</text></g><g fill="#1c6b40"><text x="10" y="66" transform="translate(3 4)">YES</text><text x="10" y="66" transform="translate(2 3)">YES</text><text x="10" y="66" transform="translate(1 1.5)">YES</text></g><text x="10" y="66" fill="url(#yf)" stroke="#fff" stroke-width="2.5" paint-order="stroke">YES</text></g></svg>`;
 const TG = 'https://t.me/hossambayoumi199';
+const TG_MID = 'https://t.me/hossamb1974';
+const tgOf = st => st === 'mid' ? TG_MID : TG;
 const YT = 'https://youtube.com/channel/UCHs62lUTmt395pqfF-LHzcw';
 const ICON_TG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5.4 11.8l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z"/></svg>';
 const ICON_YT = '<svg viewBox="0 0 24 24"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#FF0000"/><path fill="#fff" d="M10 8.7v6.6l5.6-3.3z"/></svg>';
@@ -88,7 +90,7 @@ function landing() {
       <div class="cv-quote">"لا تبحث عن الحل الأسرع … بل عن الفهم الذي لا يُنسى"</div>
       <div class="cv-foot">
         <div class="cv-side">
-          <div class="cv-social"><a href="${TG}" target="_blank" rel="noopener" aria-label="تيليجرام">${ICON_TG}</a><a href="${YT}" target="_blank" rel="noopener" aria-label="يوتيوب">${ICON_YT}</a></div>
+          <div class="cv-social"><a class="tgl" href="${TG}" target="_blank" rel="noopener" aria-label="تيليجرام المرحلة الثانوية">${ICON_TG}<span>ثانوي</span></a><a class="tgl mid" href="${TG_MID}" target="_blank" rel="noopener" aria-label="تيليجرام المرحلة المتوسطة">${ICON_TG}<span>متوسط</span></a><a href="${YT}" target="_blank" rel="noopener" aria-label="يوتيوب">${ICON_YT}</a></div>
           <div class="cv-author">إعداد: <b>أ. حسام بيومي</b></div>
         </div>
         <div class="cv-photo"><img src="img/teacher.jpg" alt="أ. حسام بيومي"></div>
@@ -134,7 +136,7 @@ const STAGES = {
   sec: { id: 'sec', name: 'المرحلة الثانوية', short: 'الثانوي', icon: '🎓', grades: 'العاشر · الحادي عشر · الثاني عشر',
          sections: ['exams', 'review', 'past', 'lessons'] },
   mid: { id: 'mid', name: 'المرحلة المتوسطة', short: 'المتوسط', icon: '📘', grades: 'السادس · السابع · الثامن · التاسع',
-         sections: ['review', 'past', 'lessons'], names: { past: 'اختبارات السنة السابقة' } } };
+         sections: ['exams', 'review', 'past', 'lessons'], names: { exams: 'نماذج الاختبارات التجريبية', past: 'اختبارات السنة السابقة' } } };
 const MID_GRADES = ['السادس', 'السابع', 'الثامن', 'التاسع'];
 const GRADES = ['العاشر', 'الحادي عشر علمي', 'الحادي عشر أدبي', 'الثاني عشر علمي', 'الثاني عشر أدبي', ...MID_GRADES];
 const stageOf = set => set.stage || 'sec';
@@ -153,6 +155,10 @@ function stages() {
         const n = CAT.sets.filter(x => stageOf(x) === st.id).reduce((a, x) => a + x.units.length, 0);
         return `<a class="stg-card" href="#/stage/${st.id}"><span class="stg-ic">${st.icon}</span><span class="stg-tx"><b>${st.name}</b><small>${st.grades}</small>
           <em>${n ? `${AR(n)} سؤال` : 'قريباً'}</em></span><span class="stg-go">‹</span></a>`; }).join('')}</div>
+      <div class="tgq-h">${ICON_TG} قنوات التيليجرام <small>اضغط على الكود أو امسحه</small></div>
+      <div class="tgq">${Object.values(STAGES).map(st => `<a class="tgq-c ${st.id}" href="${tgOf(st.id)}" target="_blank" rel="noopener">
+        <span class="tgq-t">${st.icon} ${st.name}</span><img src="img/tg-${st.id}.png" alt="QR تيليجرام ${st.name}" loading="lazy">
+        <span class="tgq-u" dir="ltr">@${tgOf(st.id).split('/').pop().toUpperCase()}</span></a>`).join('')}</div>
     </div></div>`;
 }
 
@@ -241,7 +247,7 @@ function home(key, section) {
       <div class="hero-act"><a class="mini" href="#/stages">تغيير المرحلة</a><a class="mini" href="#/register">بياناتي</a></div></div>
     <div class="seg seg${SECS.length}">${SECS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}"><i>${x.icon}</i>${x.name}</a>`).join('')}</div>
     ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>${stage === 'mid' && section !== 'lessons' ? `جاري تجهيز ${esc(sec.name)} لطلاب ${STG.name} وسيتم إضافتها قريباً بإذن الله.` : section === 'lessons' ? 'سيتم إضافة الشروحات قريباً بإذن الله. وحتى ذلك الحين تابع شروحات الأستاذ على قناة اليوتيوب.' : 'سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.'}</p>
-        ${section === 'lessons' ? `<a class="btn btn-gold" href="${YT}" target="_blank" rel="noopener">قناة اليوتيوب</a>` : `<a class="btn btn-gold" href="${TG}" target="_blank" rel="noopener">قناة التيليجرام</a>`}</div>` : `
+        ${section === 'lessons' ? `<a class="btn btn-gold" href="${YT}" target="_blank" rel="noopener">قناة اليوتيوب</a>` : `<a class="btn btn-gold" href="${tgOf(stage)}" target="_blank" rel="noopener">قناة التيليجرام · ${STG.short}</a>`}</div>` : `
     <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^[rp]/, '')] || x.grade)}</a>`).join('')}</nav>
     <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
     <div class="grid models">${models.map(m => {
