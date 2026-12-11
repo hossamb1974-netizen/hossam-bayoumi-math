@@ -12,7 +12,12 @@ SETS = [  # key, subject, grade, questions-pdf prefix, solved-pdf prefix
  ('rg11a', 'إحصاء',   'الحادي عشر أدبي', '4b0bfc32', '8210cf9d'),
  ('rg12s', 'رياضيات', 'الثاني عشر علمي', '8ebacdb5', 'df5cf9be'),
  ('rg12a', 'إحصاء',   'الثاني عشر أدبي', '0416060d', '524fabd8'),
+ ('rm9',   'رياضيات', 'الصف التاسع',     'edd3226d', '7012fe4b'),
 ]
+MID = {'rm9'}
+ORDW = {'الأولى': 1, 'الاولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6}
+UNAME = {('rm9', 2): 'التحليل والمعادلات', ('rm9', 3): 'الحدوديات النسبية - الهندسة الإحداثية', ('rm9', 4): 'هندسة التحويلات - الإحصاء والاحتمال'}
+OBJ = {('rm9', 2): [(1, 11), (12, 17), (18, 23)], ('rm9', 3): [(1, 9), (10, 14)], ('rm9', 4): [(1, 8), (9, 13), (14, 18)]}
 def fix(t):
     t = rev(t).replace('األ', 'الأ').replace('اإل', 'الإ').replace('ال�', 'الث')
     t = re.sub(r'\d+', lambda m: m.group()[::-1], todig(t))
@@ -46,8 +51,13 @@ def run(key, subj, grade, qf, af):
         if not ac: continue
         if len(qc) != len(ac): print('MISMATCH', key, i + 1, len(qc), len(ac)); qc = ac
         nm = unit_name(text_in(apg, (0, 60, 595, 108)))
-        if nm and nm not in names.values(): names[len(names) + 1] = nm
-        if nm: cur = [k for k, v in names.items() if v == nm][0]
+        om = re.match(r'الوحدة التعليمية (\S+)\s*(.*)$', nm or '')
+        if om and om.group(1) in ORDW:
+            num = ORDW[om.group(1)]; nm = UNAME.get((key, num), om.group(2))
+            names[num] = nm; cur = num
+        else:
+            if nm and nm not in names.values(): names[len(names) + 1] = nm
+            if nm: cur = [k for k, v in names.items() if v == nm][0]
         if cur is None: continue
         qimg = qd[i].render(scale=SC).to_pil().convert('RGB'); aimg = ad[i].render(scale=SC).to_pil().convert('RGB')
         for qb, ab in zip(qc, ac):
@@ -61,8 +71,13 @@ def run(key, subj, grade, qf, af):
             qcrop = qcrop.crop((0, 0, qcrop.width, min(qcrop.height, bot + int(14 * SC))))
             n = sum(1 for u in units if u['model'] == cur) + 1
             title, objective = card_title(hdr, n)
+            if 'بنود موضوعية' in fix(hdr):
+                objective = True; rng = OBJ.get((key, cur), [])
+                k = sum(1 for u in units if u['model'] == cur and u.get('obj_n')); r = rng[k] if k < len(rng) else None
+                title = f'بنود موضوعية ({r[0]} - {r[1]})' if r else 'بنود موضوعية'
             units.append(dict(id=f'{key}-u{cur}-{n:02d}', model=cur, idx=n, header=fix(hdr), title=title,
-                              marks=None if objective else 4, marks_default=not objective,
+                              marks=(r[1] - r[0] + 1 if objective and 'بنود موضوعية' in fix(hdr) and r else None if objective else 4),
+                              marks_default=not objective, obj_n=bool(objective and 'بنود موضوعية' in fix(hdr)),
                               pages=[i + 1], _q=qcrop, _a=[acrop], qbox=list(qb), qpage=i + 1))
     for u in units:
         u['_q'] = trim(u['_q']); u['q'] = f'data/{key}/{u["id"]}-q.webp'
@@ -71,7 +86,7 @@ def run(key, subj, grade, qf, af):
         for k, im in enumerate(u.pop('_a')):
             p = f'data/{key}/{u["id"]}-a{k + 1}.webp'; trim(im).save(os.path.join(OUT, '..', p), 'WEBP', quality=72); u['a'].append(p)
         u['qw'], u['qh'] = u['_q'].size; del u['_q']
-    return dict(key=key, section='review', subject=subj, grade=grade, models={str(k): v for k, v in names.items()}, units=units)
+    return dict(key=key, stage='mid' if key in MID else 'sec', section='review', subject=subj, grade=grade, models={str(k): v for k, v in names.items()}, units=units)
 if __name__ == '__main__':
     keys = sys.argv[1:] or [s[0] for s in SETS]
     for s in SETS:

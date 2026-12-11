@@ -126,7 +126,7 @@ async function share() {
   try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch { toast(url); }
 }
 
-const TABNAME = { g10: 'العاشر', g10p: '١٠ مسارات', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي' };
+const TABNAME = { g10: 'العاشر', g10p: '١٠ مسارات', g11s: '١١ علمي', g11a: '١١ أدبي', g12s: '١٢ علمي', g12a: '١٢ أدبي', m9: 'التاسع', m8: 'الثامن', m7: 'السابع', m6: 'السادس' };
 const ALL_SECTIONS = {
   exams: { id: 'exams', name: 'الاختبارات', route: 'home', icon: '📝' },
   review: { id: 'review', name: 'المراجعة النهائية', route: 'review', icon: '📚' },

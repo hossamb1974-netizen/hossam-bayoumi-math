@@ -3,9 +3,12 @@ def norm(s):
     s=unicodedata.normalize('NFKC',s)
     return re.sub(r'[​-‏‪-‮ـ]','',s)
 def page_cards(pg):
-    cs=[c for c in pg.curves if c.get('fill') and tuple(c.get('non_stroking_color') or ())==(1.0,1.0,1.0)
+    cs=_cards(pg.curves) or _cards(pg.rects)
+    return _dedupe(cs)
+def _cards(src):
+    return [c for c in src if c.get('fill') and tuple(c.get('non_stroking_color') or ())==(1.0,1.0,1.0)
         and c['width']>400 and c['height']>25 and c['top']>90 and c['bottom']<805]
-    # dedupe & remove contained
+def _dedupe(cs):
     out=[]
     for c in sorted(cs,key=lambda c:(c['top'],-c['height'])):
         b=(c['x0'],c['top'],c['x1'],c['bottom'])
