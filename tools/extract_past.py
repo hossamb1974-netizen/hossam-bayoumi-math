@@ -13,6 +13,7 @@ SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 
 MID = {'pm7x', 'pm9'}
 TEXT_SRC = {'pm9': ('ff15bb73', '34a1abda')}
 DROP_SHEET = {'pm7x', 'pm9'}
+MARKS_FIX = {'pm9-y1-03': 7}   # part (b) (absolute value, cancelled unit) removed from the page
 BY_DISTRICT = {'pm7x', 'pm9'}   # one year, several educational districts: one model per exam
 DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
              ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]
@@ -121,6 +122,9 @@ def run(key, subj, grade, qf, af):
 if __name__ == '__main__':
     for s in SETS:
         if not sys.argv[1:] or s[0] in sys.argv[1:]:
-            r = run(*s); json.dump(r, open(f'{OUT}/{s[0]}.json', 'w'), ensure_ascii=False, indent=0)
+            r = run(*s)
+            for u in r['units']:
+                if u['id'] in MARKS_FIX: u['marks'] = MARKS_FIX[u['id']]
+            json.dump(r, open(f'{OUT}/{s[0]}.json', 'w'), ensure_ascii=False, indent=0)
             print(r['models'])
             for u in r['units']: print(u['id'], u['title'], u['marks'], 'Q', u['qpages'], 'A', u['apages'])
