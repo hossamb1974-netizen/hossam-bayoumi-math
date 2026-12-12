@@ -7,7 +7,17 @@ from extract import trim, SC, U, OUT
 SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 'f493bb12'),
         ('pg11s', 'رياضيات', 'الحادي عشر علمي', 'c0958099', '95c9bd5f'),
         ('pg12a', 'إحصاء', 'الثاني عشر أدبي', 'a7a0d834', 'c0878292'),
-        ('pg11a', 'إحصاء', 'الحادي عشر أدبي', '82b4ebf5', 'a6768423')]
+        ('pg11a', 'إحصاء', 'الحادي عشر أدبي', '82b4ebf5', 'a6768423'),
+        ('pm7x', 'رياضيات', 'الصف السابع', 'a60edaa5', '8da67e4e')]
+MID = {'pm7x'}
+BY_DISTRICT = {'pm7x'}   # one year, several educational districts: one model per exam
+DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
+             ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]
+def district(t, n):
+    head = t[:600]
+    for k, v in DISTRICTS:
+        if k in head: return v
+    return 'نموذج ٢٠٢٥ / ٢٠٢٦'
 ORD = [('الرابع', 'الرابع'), ('أول', 'الأول'), ('الث :', 'الثالث'), ('الث\n', 'الثالث'), ('ني :', 'الثاني'), ('ني\n', 'الثاني')]
 
 def page_text(path, i):
@@ -22,18 +32,19 @@ def kind(t):
     if 'الحل:' in t: return 'q'
     return 'cont'
 def year(t):
-    t = t.replace('العامالدراسي2027-2026', '').replace('العامالدراسي2026-2027', '')
+    t = t.replace('العامالدراسي2026-2025', '').replace('العامالدراسي2025-2026', '').replace('العامالدراسي2027-2026', '').replace('العامالدراسي2026-2027', '')
     ys = sorted(set(re.findall(r'20[12]\d', t)))
     return '/'.join(ys[:2]) if len(ys) >= 2 else None
 QN = {'الأول': 'الأول', 'الثاني': 'الثاني', 'الثالث': 'الثالث', 'الرابع': 'الرابع'}
 def title(t):
-    m = re.search(r'السؤال(الأول|الاول|الثاني|الثالث|الرابع)', t)
+    m = re.search(r'السؤال(الأول|الاول|الثاني|الثالث|الرابع|الخامس)', t)
     q = m.group(1).replace('الاول', 'الأول') if m else None
     sub = re.search(r'\(\)(\d)\(\)([abc])', t)
     p = re.search(r'\(\)([abc])', t) or re.search(r'\((أ|ب|ج)\)', t)
     marks = sum(int(x) for x in re.findall(r'\((\d+)درجات?\)', t)) + 2 * t.count('(درجتين)')
     part = f'{sub.group(2)}) ({sub.group(1)}' if sub else (p.group(1) if p else None)
     if part in ('أ', 'a') and ('(ب)' in t or '()b' in t): part = None   # both parts on one page
+    if part == 'أ' and '(ب)' not in t and not re.search(r'السؤال\S{0,8}\(أ\)', t[:0]): part = part if marks and marks < sum(int(x) for x in re.findall(r'\((\d+)درجة\)', t)) else None
     return q, part, marks
 def crop_page(doc, i):
     img = doc[i].render(scale=SC).to_pil().convert('RGB')
@@ -47,8 +58,11 @@ def run(key, subj, grade, qf, af):
         out, cur_year, sheet = [], None, False
         for i in range(2, npages(path) + 1):
             t = page_text(path, i)
-            if 'عددالصفحات' in t: cur_year = year(t) or cur_year
+            if 'عددالصفحات' in t:
+                if key in BY_DISTRICT: cur_year = district(t, len({u['year'] for u in out}) + 1)
+                else: cur_year = year(t) or cur_year
             k = kind(t)
+            if k == 'cont' and 'ظلل' in t and out and out[-1]['kind'] != 'obj': k = 'obj'   # objective page worded without «أولا»
             if 'قوانين' in t or len(t) < 160: sheet = True; continue   # formula sheet
             if sheet and k == 'cont': continue                         # statistical tables after it
             sheet = False
@@ -93,8 +107,9 @@ def run(key, subj, grade, qf, af):
             p = f'data/{key}/{uid}-a{k + 1}.webp'; im.save(os.path.join(OUT, '..', p), 'WEBP', quality=72); ap.append(p)
         units.append(dict(id=uid, model=m, idx=cnt[m], title=ttl, marks=marks, obj=obj, q=qp, a=ap,
                           qw=qimgs[0].width, qh=qimgs[0].height, qpage=u['pages'][0], qbox=[16, 100, 579, 788], qpages=u['pages'], apages=a['pages']))
-    models = {str(i + 1): f'اختبار {y.replace("/", " / ")}' if y else f'اختبار {i + 1}' for i, y in enumerate(years)}
-    return dict(key=key, section='past', subject=subj, grade=grade, models=models, units=units)
+    if key in BY_DISTRICT: models = {str(i + 1): f'اختبار {y}' for i, y in enumerate(years)}
+    else: models = {str(i + 1): f'اختبار {y.replace("/", " / ")}' if y else f'اختبار {i + 1}' for i, y in enumerate(years)}
+    return dict(key=key, stage='mid' if key in MID else 'sec', section='past', subject=subj, grade=grade, models=models, units=units)
 if __name__ == '__main__':
     for s in SETS:
         if not sys.argv[1:] or s[0] in sys.argv[1:]:
