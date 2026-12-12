@@ -377,3 +377,29 @@ main{max-width:none;width:100%;padding-inline:max(14px,env(safe-area-inset-left)
 .paper .zhint{display:none;position:absolute;bottom:8px;left:8px;background:rgba(11,36,71,.85);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
 .zoom img{width:100%;max-width:1000px}
 .paper.big .zhint{display:block}
+/* ---- stage -> grade -> file navigation ---- */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;margin:0 2px 12px;color:var(--muted)}
+.crumbs a{color:var(--navy2);font-weight:700}.crumbs b{color:var(--navy)}.crumbs span{color:var(--gold2)}
+.glist{display:grid;gap:12px;margin-bottom:16px}
+@media(min-width:700px){.glist{grid-template-columns:1fr 1fr}}
+.gcard{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 14px;box-shadow:0 4px 0 var(--line);position:relative}
+.gcard:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.gcard.mine{border-color:var(--gold);box-shadow:0 4px 0 var(--gold2)}
+.gcard.empty{opacity:.72}
+.gnum{width:64px;height:64px;flex:none;border-radius:18px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--gold);display:grid;place-items:center;align-content:center;font-family:"Display",serif;font-size:30px;line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.gnum i{font-style:normal;font-family:inherit;font-size:12px;color:#fff;background:var(--blue);border-radius:8px;padding:2px 6px;margin-top:4px;font-family:"Zain",sans-serif;font-weight:700}
+.gnum.big{width:78px;height:78px;font-size:38px}
+.gtx{flex:1;min-width:0}.gtx b{display:block;font-size:20px;color:var(--navy)}.gtx small{color:var(--muted);font-size:14.5px}
+.gmine{position:absolute;top:-10px;left:14px;background:var(--gold);color:var(--deep);font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px}
+.gbanner{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:22px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 0 var(--gold)}
+.gbanner b{display:block;font-family:"Messiri",serif;font-size:24px}.gbanner small{color:var(--blue2);font-size:15px}
+.flist{display:grid;gap:12px}
+@media(min-width:700px){.flist{grid-template-columns:1fr 1fr}}
+.fcard{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 4px 0 var(--line)}
+.fcard:active{transform:translateY(2px)}
+.fic{width:56px;height:56px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--cream)}
+.fcard.exams .fic{background:#e7f0ff}.fcard.review .fic{background:#fff3d6}.fcard.past .fic{background:#e6f6ee}.fcard.lessons .fic{background:#ffe7e7}
+.ftx{flex:1;min-width:0;display:grid;gap:3px}.ftx b{font-size:19px;color:var(--navy)}.ftx small{color:var(--muted);font-size:14px}
+.ftx .prog{height:6px;margin-top:4px}.ftx em{font-style:normal;color:var(--gold2);font-size:13px;font-weight:700}
+.fcard.soonc{opacity:.6;border-style:dashed;box-shadow:none}
+.card.lesson .ic{background:#e9f6fd}.card.lesson .ic svg{width:34px;height:34px}

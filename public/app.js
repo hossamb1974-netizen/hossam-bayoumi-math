@@ -61,7 +61,7 @@ function bar(title, sub, back) {
   return `<header class="bar">
     ${back ? `<a class="iconbtn" href="${back}" aria-label="رجوع">→</a>` : ''}
     <div class="t"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
-    <a class="iconbtn" href="#/home" aria-label="الرئيسية">⌂</a>
+    <a class="iconbtn" href="#/stage/${curStage()}" aria-label="الرئيسية">⌂</a>
   </header>`;
 }
 
@@ -221,42 +221,97 @@ function register(next) {
     const key = { 'العاشر': 'g10', 'الحادي عشر علمي': 'g11s', 'الحادي عشر أدبي': 'g11a', 'الثاني عشر علمي': 'g12s', 'الثاني عشر أدبي': 'g12a' }[grade];
     if (key && !store.get('hb-tab')) store.set('hb-tab', key);
     store.set('hb-stage', MID_GRADES.includes(grade) ? 'mid' : 'sec');
-    const target = next && !/^#\/?(register)?$/.test(next) ? next : '#/home';
+    const target = next && !/^#\/?(register)?$/.test(next) ? next : '#/stage/' + curStage();
     store.set('hb-next', null);
     if (location.hash === target) route(); else location.hash = target;
   };
 }
 
-function home(key, section) {
-  const ks = CAT.sets.find(x => x.key === key);
-  if (ks) store.set('hb-stage', stageOf(ks));
-  const stage = curStage(), STG = STAGES[stage], SECS = sectionsOf(stage);
-  if (!section || !STG.sections.includes(section)) section = STG.sections[0];
-  const sec = SECS.find(s => s.id === section);
-  const sets = CAT.sets.filter(s => (s.section || 'exams') === section && stageOf(s) === stage);
-  const tabKey = 'hb-tab-' + stage + '-' + section;
-  if (!sets.find(s => s.key === key)) key = store.get(tabKey) || store.get('hb-tab');
-  if (!sets.find(s => s.key === key)) key = sets[0] && sets[0].key;
-  if (key) store.set(tabKey, key);
-  const s = sets.find(x => x.key === key);
-  setTitle(sec.name);
-  const R = results(), u = user() || {};
-  const first = (u.name || '').split(' ')[0];
-  const models = s ? [...new Set(s.units.map(x => x.model))] : [];
-  const done = s ? s.units.filter(x => R[x.id]).length : 0;
-  const unitWord = section === 'review' ? 'الوحدة' : 'النموذج';
-  $root.innerHTML = `<header class="bar">
+// ---- navigation: stage -> grade -> file (set) -> model -> question ----
+const GRADE_LIST = {
+  sec: [ { id: 'g12s', name: 'الثاني عشر علمي', n: '١٢', tag: 'علمي' }, { id: 'g12a', name: 'الثاني عشر أدبي', n: '١٢', tag: 'أدبي' },
+         { id: 'g11s', name: 'الحادي عشر علمي', n: '١١', tag: 'علمي' }, { id: 'g11a', name: 'الحادي عشر أدبي', n: '١١', tag: 'أدبي' },
+         { id: 'g10', name: 'العاشر', n: '١٠', tag: '' }, { id: 'g10p', name: 'العاشر مسارات', n: '١٠', tag: 'مسارات' } ],
+  mid: [ { id: 'm6', name: 'السادس', n: '٦', tag: '' }, { id: 'm7', name: 'السابع', n: '٧', tag: '' },
+         { id: 'm8', name: 'الثامن', n: '٨', tag: '' }, { id: 'm9', name: 'التاسع', n: '٩', tag: '' } ] };
+const GRADE_BY_ID = Object.fromEntries(Object.entries(GRADE_LIST).flatMap(([st, gs]) => gs.map(g => [g.id, { ...g, stage: st }])));
+const USER_GRADE = { 'العاشر': 'g10', 'الحادي عشر علمي': 'g11s', 'الحادي عشر أدبي': 'g11a', 'الثاني عشر علمي': 'g12s', 'الثاني عشر أدبي': 'g12a',
+  'السادس': 'm6', 'السابع': 'm7', 'الثامن': 'm8', 'التاسع': 'm9' };
+const gradeOf = set => set.key.replace(/^[rp]/, '').replace(/x$/, '');
+const SET_LABEL = { pm7: 'الاختبارات السابقة حسب البنود', pm7x: 'الاختبارات السابقة كاملة' };
+const setLabel = s => SET_LABEL[s.key] || sectionsOf(stageOf(s)).find(x => x.id === (s.section || 'exams')).name;
+const setIcon = s => (ALL_SECTIONS[s.section || 'exams'] || ALL_SECTIONS.exams).icon;
+const setsOfGrade = gid => CAT.sets.filter(s => gradeOf(s) === gid);
+function topbar() {
+  const u = user() || {}, first = (u.name || '').split(' ')[0];
+  return `<header class="bar">
       <a class="iconbtn" href="#/" aria-label="صفحة الغلاف">☰</a>
       <div class="t"><b>${first ? `أهلاً، ${esc(first)}` : APP}</b><small>تطبيق YES · الفصل الدراسي الأول</small></div>
       ${isTeacher() ? '<a class="iconbtn" href="admin.html" aria-label="الإحصائيات" title="الإحصائيات">📊</a>' : ''}
       <button class="iconbtn" id="sh" aria-label="مشاركة">⤴</button>
-    </header><main>
+    </header>`;
+}
+function crumbs(items) {   // [{t, h}] last one is current
+  return `<nav class="crumbs">${items.map((x, i) => i < items.length - 1 ? `<a href="${x.h}">${esc(x.t)}</a><span>‹</span>` : `<b>${esc(x.t)}</b>`).join('')}</nav>`;
+}
+// grades of a stage
+function gradesPage(stage) {
+  if (!STAGES[stage]) stage = curStage();
+  store.set('hb-stage', stage);
+  const STG = STAGES[stage], R = results(), mine = USER_GRADE[(user() || {}).grade];
+  setTitle(STG.name);
+  $root.innerHTML = topbar() + `<main>
     <div class="hero"><img src="img/teacher.jpg" alt=""><div style="flex:1"><b>أ. حسام بيومي</b><small>${STG.icon} ${STG.name}</small></div>
       <div class="hero-act"><a class="mini" href="#/stages">تغيير المرحلة</a><a class="mini" href="#/register">بياناتي</a></div></div>
-    <div class="seg seg${SECS.length}">${SECS.map(x => `<a class="${x.id === section ? 'on' : ''}" href="#/${x.route}"><i>${x.icon}</i>${x.name}</a>`).join('')}</div>
-    ${!sets.length ? `<div class="soon"><div class="soon-ic">⏳</div><b>${esc(sec.name)}</b><p>${stage === 'mid' && section !== 'lessons' ? `جاري تجهيز ${esc(sec.name)} لطلاب ${STG.name} وسيتم إضافتها قريباً بإذن الله.` : section === 'lessons' ? 'سيتم إضافة الشروحات قريباً بإذن الله. وحتى ذلك الحين تابع شروحات الأستاذ على قناة اليوتيوب.' : 'سيتم إضافتها قريباً بإذن الله. تابع الأستاذ على تيليجرام ليصلك التنبيه.'}</p>
-        ${section === 'lessons' ? `<a class="btn btn-gold" href="${YT}" target="_blank" rel="noopener">قناة اليوتيوب</a>` : `<a class="btn btn-gold" href="${tgOf(stage)}" target="_blank" rel="noopener">قناة التيليجرام · ${STG.short}</a>`}</div>` : `
-    <nav class="tabs" role="tablist">${sets.map(x => `<a role="tab" class="tab${x.key === key ? ' on' : ''}" href="#/${sec.route}/${x.key}">${esc(TABNAME[x.key.replace(/^[rp]/, '')] || x.grade)}</a>`).join('')}</nav>
+    <div class="h2">اختر صفك</div>
+    <div class="glist">${GRADE_LIST[stage].map(g => {
+      const ss = setsOfGrade(g.id), nq = ss.reduce((a, x) => a + x.units.length, 0);
+      const done = ss.reduce((a, x) => a + x.units.filter(u => R[u.id]).length, 0);
+      return `<a class="gcard${g.id === mine ? ' mine' : ''}${ss.length ? '' : ' empty'}" href="#/g/${g.id}">
+        <span class="gnum">${g.n}${g.tag ? `<i>${g.tag}</i>` : ''}</span>
+        <span class="gtx"><b>الصف ${g.name}</b><small>${ss.length ? `${AR(ss.length)} ${ss.length > 2 ? 'ملفات' : ss.length === 2 ? 'ملفين' : 'ملف'} · ${AR(nq)} سؤال${done ? ` · ✓ ${AR(done)}` : ''}` : 'قريباً بإذن الله'}</small></span>
+        ${g.id === mine ? '<span class="gmine">صفّك</span>' : ''}<span class="chev">‹</span></a>`; }).join('')}</div>
+    <a class="card lesson" href="${tgOf(stage)}" target="_blank" rel="noopener"><div class="ic">${ICON_TG}</div><div class="tx"><b>قناة التيليجرام · ${STG.short}</b><small>تابع الجديد أول بأول</small></div><span class="chev">‹</span></a>
+  </main>`;
+  document.getElementById('sh').onclick = share;
+}
+// files (sets) of a grade
+function gradePage(gid) {
+  const g = GRADE_BY_ID[gid]; if (!g) return gradesPage(curStage());
+  store.set('hb-stage', g.stage);
+  const STG = STAGES[g.stage], R = results(), ss = setsOfGrade(gid);
+  setTitle('الصف ' + g.name);
+  const cards = [];
+  STG.sections.forEach(secId => {
+    const sec = sectionsOf(g.stage).find(x => x.id === secId);
+    if (secId === 'lessons') { cards.push(`<a class="fcard lessons" href="${YT}" target="_blank" rel="noopener"><span class="fic">${sec.icon}</span><span class="ftx"><b>${sec.name}</b><small>على قناة اليوتيوب</small></span><span class="chev">‹</span></a>`); return; }
+    const mine = ss.filter(s => (s.section || 'exams') === secId);
+    if (!mine.length) { cards.push(`<div class="fcard soonc"><span class="fic">${sec.icon}</span><span class="ftx"><b>${sec.name}</b><small>قريباً بإذن الله ⏳</small></span></div>`); return; }
+    mine.forEach(s => {
+      const d = s.units.filter(u => R[u.id]).length, nm = new Set(s.units.map(u => u.model)).size;
+      cards.push(`<a class="fcard ${secId}" href="#/s/${s.key}"><span class="fic">${setIcon(s)}</span>
+        <span class="ftx"><b>${esc(setLabel(s))}</b><small>${esc(s.subject)} · ${AR(nm)} ${s.section === 'review' || s.mlabels ? (nm > 2 ? 'وحدات' : 'وحدة') : (nm > 2 ? 'اختبارات' : 'اختبار')} · ${AR(s.units.length)} سؤال</small>
+        <span class="prog"><i style="width:${(d / s.units.length * 100).toFixed(1)}%"></i></span>${d ? `<em>حللت ${AR(d)} من ${AR(s.units.length)}</em>` : ''}</span><span class="chev">‹</span></a>`);
+    });
+  });
+  $root.innerHTML = bar('الصف ' + g.name, STG.name, `#/stage/${g.stage}`) + `<main>
+    ${crumbs([{ t: STG.name, h: `#/stage/${g.stage}` }, { t: 'الصف ' + g.name }])}
+    <div class="gbanner"><span class="gnum big">${g.n}${g.tag ? `<i>${g.tag}</i>` : ''}</span><div><b>الصف ${g.name}</b><small>اختر الملف اللي عاوز تذاكره</small></div></div>
+    <div class="flist">${cards.join('')}</div></main>`;
+}
+// one file: its exams / units
+function home(key) {
+  const s = CAT.sets.find(x => x.key === key);
+  if (!s) return gradesPage(curStage());
+  const g = GRADE_BY_ID[gradeOf(s)] || { name: s.grade, stage: stageOf(s) }, STG = STAGES[stageOf(s)];
+  store.set('hb-stage', stageOf(s));
+  const section = s.section || 'exams', R = results();
+  setTitle(setLabel(s));
+  const models = [...new Set(s.units.map(x => x.model))];
+  const done = s.units.filter(x => R[x.id]).length;
+  const unitWord = section === 'review' ? 'الوحدة' : 'النموذج';
+  $root.innerHTML = bar(setLabel(s), 'الصف ' + g.name, `#/g/${gradeOf(s)}`) + `<main>
+    ${crumbs([{ t: STG.name, h: `#/stage/${stageOf(s)}` }, { t: 'الصف ' + g.name, h: `#/g/${gradeOf(s)}` }, { t: setLabel(s) }])}
     <div class="gradehead"><b>${esc(s.subject)} · ${esc(s.grade)}</b><small>${AR(s.units.length)} سؤال${done ? ` · حللت ${AR(done)}` : ''}</small></div>
     <div class="grid models">${models.map(m => {
       const us = s.units.filter(x => x.model === m), d = us.filter(x => R[x.id]).length;
@@ -265,9 +320,7 @@ function home(key, section) {
           : section === 'past' ? `<b style="color:var(--navy)">${esc((s.models && s.models[m] || '').replace('اختبار ', ''))}</b><small class="uname">اختبار الفترة الأولى</small>`
           : `<b style="color:var(--navy)">${unitWord} ${(section === 'review' ? ORD : ORDM)[m] || AR(m)}</b>${s.models && s.models[m] ? `<small class="uname">${esc(s.models[m])}</small>` : ''}`}<small style="color:var(--muted)">${AR(us.length)} سؤال${d ? ` · ✓ ${AR(d)}` : ''}</small>
         <div class="prog" style="width:80%"><i style="width:${(d / us.length * 100).toFixed(1)}%"></i></div></a>`; }).join('')}
-    </div>`}</main>`;
-  document.getElementById('sh').onclick = share;
-  const on = $root.querySelector('.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    </div></main>`;
 }
 
 function modelView(key, m) {
@@ -275,7 +328,7 @@ function modelView(key, m) {
   m = +m; setTitle(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`);
   const R = results();
   const us = s.units.filter(u => u.model === m);
-  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : s.section === 'past' ? ' · الاختبارات السابقة' : ''}`, `#/${(ALL_SECTIONS[s.section || 'exams'] || ALL_SECTIONS.exams).route}/${key}`) + `<main>
+  $root.innerHTML = bar(s.models && s.models[m] ? s.models[m] : `النموذج ${ORDM[m]}`, `${s.subject} · ${s.grade}${s.section === 'review' ? ' · المراجعة' : s.section === 'past' ? ' · الاختبارات السابقة' : ''}`, `#/s/${key}`) + `<main>
     <div class="h2">الأسئلة</div>
     <div class="grid">${us.map((u, i) => `<a class="card qitem" href="#/q/${u.id}">
       <div class="num">${AR(i + 1)}</div>
@@ -472,15 +525,13 @@ function route() {
   if (!user()) { store.set('hb-next', location.hash); return register(location.hash); }
   store.set('hb-next', null);
   if (p[0] === 'stages') return stages();
-  if (p[0] === 'stage') { if (STAGES[p[1]]) store.set('hb-stage', p[1]); return (location.hash = '#/' + ALL_SECTIONS[STAGES[curStage()].sections[0]].route); }
-  if (p[0] === 'home') return home(p[1], 'exams');
-  if (p[0] === 'review') return home(p[1], 'review');
-  if (p[0] === 'past') return home(p[1], 'past');
-  if (p[0] === 'lessons') return home(p[1], 'lessons');
+  if (p[0] === 'stage') return gradesPage(p[1]);
+  if (p[0] === 'g') return gradePage(p[1]);
+  if (['home', 'review', 'past', 'lessons'].includes(p[0])) return p[1] && CAT.sets.find(x => x.key === p[1]) ? home(p[1]) : gradesPage(curStage());   // old links
   if (p[0] === 's' && p[2] === 'm') return modelView(p[1], p[3]);
-  if (p[0] === 's') { const s = CAT.sets.find(x => x.key === p[1]); return home(p[1], s && s.section); }
+  if (p[0] === 's') return home(p[1]);
   if (p[0] === 'q') return question(decodeURIComponent(p[1] || ''));
-  home();
+  gradesPage(curStage());
 }
 
 (async function init() {
