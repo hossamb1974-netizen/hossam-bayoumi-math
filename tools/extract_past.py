@@ -8,9 +8,11 @@ SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 
         ('pg11s', 'رياضيات', 'الحادي عشر علمي', 'c0958099', '95c9bd5f'),
         ('pg12a', 'إحصاء', 'الثاني عشر أدبي', 'a7a0d834', 'c0878292'),
         ('pg11a', 'إحصاء', 'الحادي عشر أدبي', '82b4ebf5', 'a6768423'),
-        ('pm7x', 'رياضيات', 'الصف السابع', 'pm7xq-fix', 'pm7xa-fix')]
-MID = {'pm7x'}
-BY_DISTRICT = {'pm7x'}   # one year, several educational districts: one model per exam
+        ('pm7x', 'رياضيات', 'الصف السابع', 'pm7xq-fix', 'pm7xa-fix'),
+        ('pm9', 'رياضيات', 'الصف التاسع', 'pm9xq-fix', 'pm9xa-fix')]
+MID = {'pm7x', 'pm9'}
+TEXT_SRC = {'pm9': ('ff15bb73', '34a1abda')}
+BY_DISTRICT = {'pm7x', 'pm9'}   # one year, several educational districts: one model per exam
 DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
              ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]
 def district(t, n):
@@ -73,7 +75,10 @@ def run(key, subj, grade, qf, af):
             if k == 'q' and p is None and out and out[-1]['q'] == q and out[-1]['p'] in ('a', 'أ'): p = 'b' if out[-1]['p'] == 'a' else 'ب'
             out.append(dict(year=cur_year, kind=k, q=q, p=p, marks=m, pages=[i]))
         return out
-    qu, au = units_of(qpath, qd), units_of(apath, ad)
+    if key in TEXT_SRC:   # pages re-laid-out (objective pages enlarged): read the text from the original files
+        qt, at = (glob.glob(U + f + '*.pdf')[0] for f in TEXT_SRC[key])
+        qu, au = units_of(qt, qd), units_of(at, ad)
+    else: qu, au = units_of(qpath, qd), units_of(apath, ad)
     print('questions', len(qu), 'answers', len(au))
     years = []
     for u in qu:
