@@ -12,6 +12,7 @@ SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 
         ('pm9', 'رياضيات', 'الصف التاسع', 'pm9xq-fix', 'pm9xa-fix')]
 MID = {'pm7x', 'pm9'}
 TEXT_SRC = {'pm9': ('ff15bb73', '34a1abda')}
+DROP_SHEET = {'pm7x', 'pm9'}
 BY_DISTRICT = {'pm7x', 'pm9'}   # one year, several educational districts: one model per exam
 DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
              ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]
@@ -56,7 +57,7 @@ def crop_page(doc, i):
 def run(key, subj, grade, qf, af):
     qpath = glob.glob(U + qf + '*.pdf')[0]; apath = glob.glob(U + af + '*.pdf')[0]
     qd, ad = pdfium.PdfDocument(qpath), pdfium.PdfDocument(apath)
-    def units_of(path, doc):
+    def units_of(path, doc, is_q=False):
         out, cur_year, sheet = [], None, False
         for i in range(2, npages(path) + 1):
             t = page_text(path, i)
@@ -64,7 +65,9 @@ def run(key, subj, grade, qf, af):
                 if key in BY_DISTRICT: cur_year = district(t, len({u['year'] for u in out}) + 1)
                 else: cur_year = year(t) or cur_year
             k = kind(t)
-            if k == 'cont' and 'ظلل' in t and out and out[-1]['kind'] != 'obj': k = 'obj'   # objective page worded without «أولا»
+            if k == 'cont' and 'ظلل' in t and out and out[-1]['kind'] != 'obj': k = 'obj'
+            if is_q and key in DROP_SHEET and k == 'cont' and ('جدول' in t or 'إجاباتالأسئلةالموضوعية' in t) and len(t) < 400 and out and out[-1]['kind'] == 'obj':
+                continue   # skip the objective answer-sheet page (students answer with the buttons instead)   # objective page worded without «أولا»
             if 'قوانين' in t or len(t) < 160: sheet = True; continue   # formula sheet
             if sheet and k == 'cont': continue                         # statistical tables after it
             sheet = False
@@ -77,8 +80,8 @@ def run(key, subj, grade, qf, af):
         return out
     if key in TEXT_SRC:   # pages re-laid-out (objective pages enlarged): read the text from the original files
         qt, at = (glob.glob(U + f + '*.pdf')[0] for f in TEXT_SRC[key])
-        qu, au = units_of(qt, qd), units_of(at, ad)
-    else: qu, au = units_of(qpath, qd), units_of(apath, ad)
+        qu, au = units_of(qt, qd, True), units_of(at, ad)
+    else: qu, au = units_of(qpath, qd, True), units_of(apath, ad)
     print('questions', len(qu), 'answers', len(au))
     years = []
     for u in qu:
