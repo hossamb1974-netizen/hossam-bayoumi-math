@@ -484,14 +484,14 @@
 "model": 4,
 "idx": 3,
 "title": "السؤال الثالث",
-"marks": 12,
+"marks": 7,
 "obj": false,
 "q": "data/pm9/pm9-y4-03-q.webp",
 "a": [
 "data/pm9/pm9-y4-03-a1.webp"
 ],
 "qw": 1214,
-"qh": 1051,
+"qh": 625,
 "qpage": 22,
 "qbox": [
 16,
@@ -621,14 +621,14 @@
 "model": 5,
 "idx": 3,
 "title": "السؤال الثالث",
-"marks": 12,
+"marks": 7,
 "obj": false,
 "q": "data/pm9/pm9-y5-03-q.webp",
 "a": [
 "data/pm9/pm9-y5-03-a1.webp"
 ],
 "qw": 1214,
-"qh": 1418,
+"qh": 991,
 "qpage": 28,
 "qbox": [
 16,
@@ -704,14 +704,14 @@
 "model": 6,
 "idx": 1,
 "title": "السؤال الأول",
-"marks": 12,
+"marks": 8,
 "obj": false,
 "q": "data/pm9/pm9-y6-01-q.webp",
 "a": [
 "data/pm9/pm9-y6-01-a1.webp"
 ],
 "qw": 1214,
-"qh": 1436,
+"qh": 1136,
 "qpage": 32,
 "qbox": [
 16,
@@ -758,14 +758,14 @@
 "model": 6,
 "idx": 3,
 "title": "السؤال الثالث",
-"marks": 12,
+"marks": 7,
 "obj": false,
 "q": "data/pm9/pm9-y6-03-q.webp",
 "a": [
 "data/pm9/pm9-y6-03-a1.webp"
 ],
 "qw": 1214,
-"qh": 997,
+"qh": 713,
 "qpage": 34,
 "qbox": [
 16,
@@ -841,14 +841,14 @@
 "model": 7,
 "idx": 1,
 "title": "السؤال الأول",
-"marks": 12,
+"marks": 8,
 "obj": false,
 "q": "data/pm9/pm9-y7-01-q.webp",
 "a": [
 "data/pm9/pm9-y7-01-a1.webp"
 ],
 "qw": 1214,
-"qh": 1438,
+"qh": 1090,
 "qpage": 38,
 "qbox": [
 16,
@@ -895,14 +895,14 @@
 "model": 7,
 "idx": 3,
 "title": "السؤال الثالث",
-"marks": 12,
+"marks": 8,
 "obj": false,
 "q": "data/pm9/pm9-y7-03-q.webp",
 "a": [
 "data/pm9/pm9-y7-03-a1.webp"
 ],
 "qw": 1214,
-"qh": 1010,
+"qh": 742,
 "qpage": 40,
 "qbox": [
 16,

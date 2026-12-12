@@ -13,7 +13,7 @@ SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 
 MID = {'pm7x', 'pm9'}
 TEXT_SRC = {'pm9': ('ff15bb73', '34a1abda')}
 DROP_SHEET = {'pm7x', 'pm9'}
-MARKS_FIX = {'pm9-y1-03': 7}   # part (b) (absolute value, cancelled unit) removed from the page
+MARKS_FIX = {'pm9-y1-03': 7, 'pm9-y4-03': 7, 'pm9-y5-03': 7, 'pm9-y6-01': 8, 'pm9-y6-03': 7, 'pm9-y7-01': 8, 'pm9-y7-03': 8}   # part (b) (absolute value, cancelled unit) removed from the page
 BY_DISTRICT = {'pm7x', 'pm9'}   # one year, several educational districts: one model per exam
 DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
              ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]

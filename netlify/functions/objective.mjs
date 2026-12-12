@@ -101,7 +101,7 @@ export default async (req) => {
   const u = await getUnit(id, origin).catch(() => null);
   if (!u) return json({ error: 'السؤال غير موجود.' }, 404);
   const store = getStore({ name: 'objective-keys', consistency: 'strong' });
-  const key = `${VERSION}/${id}`;
+  const key = `${VERSION}/${id}${u.kv ? '@' + u.kv : ''}`;
   const cached = await store.get(key, { type: 'json' }).catch(() => null);
   if (cached) return json(cached, 200, 'public, max-age=300');
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'الخدمة غير مفعّلة.' }, 500);

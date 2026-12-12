@@ -9,7 +9,11 @@ BODY_BOT = 795.0
 def run(path, page, s1, s2, total=None):
     pl = pdfplumber.open(path); pg = pl.pages[page - 1]; ph = float(pg.height); pw = float(pg.width)
     # total marks box "( .. )" on the question title line
-    paren = sorted([c for c in pg.chars if c['text'] in '()' and c['top'] < s1 and c['x0'] > 300], key=lambda c: c['top'])[:2]
+    # the question title line: the line above s1 (closest) that holds the digits ١٢ between parentheses
+    ones = [c for c in pg.chars if c['text'] == '١' and c['top'] < s1 and any(d['text'] == '٢' and abs(d['top'] - c['top']) < 2 and -1 <= d['x0'] - c['x1'] < 4 for d in pg.chars)]
+    tl = max(ones, key=lambda c: c['top'])['top'] if ones else -99
+    paren = [c for c in pg.chars if c['text'] in '()' and abs(c['top'] - tl) < 7]
+    if len(paren) != 2: print('  title parens not found', len(paren)); paren = []
     pdf = pikepdf.open(path, allow_overwriting_input=True); P = pdf.pages[page - 1]
     P.contents_coalesce()
     F = pdf.make_indirect(pikepdf.Stream(pdf, P.obj.Contents.read_bytes(), Type=pikepdf.Name.XObject, Subtype=pikepdf.Name.Form,
