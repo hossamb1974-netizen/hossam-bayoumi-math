@@ -1,5 +1,5 @@
 // Offline support: app shell is pre-cached; question/answer images are cached as they are viewed.
-const V = 'hb-v33';
+const V = 'hb-v34';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'data/catalog.json', 'manifest.webmanifest',
   'img/teacher.jpg', 'img/logo.jpg', 'img/logo.png', 'img/logo-circle.png', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png',
   'fonts/Zain-Regular.woff2', 'fonts/Zain-Bold.woff2', 'fonts/lalezar.woff2', 'fonts/changa-800.woff2', 'fonts/el-messiri-arabic-700-normal.woff'];

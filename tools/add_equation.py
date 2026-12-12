@@ -8,16 +8,18 @@ NOTO = os.path.join(H, 'NotoNaskhArabic-Bold.ttf'); DJV = '/usr/share/fonts/true
 def eq_png(pt):
     S = 8; f = ImageFont.truetype(NOTO, int(pt * S), layout_engine=ImageFont.Layout.RAQM); g = ImageFont.truetype(DJV, int(pt * S * .8))
     asc, desc = f.getmetrics()
-    parts = [('٣٤', f), ('−', g), ('  =  ', g), ('١٠', f), (' − ', g), ('٣ص', f)]   # left -> right (visual)
-    def bb(t, font): return font.getbbox(t, direction='rtl', language='ar') if font is f else font.getbbox(t)
-    W = sum(bb(t, ft)[2] - bb(t, ft)[0] for t, ft in parts) + 20
+    m = ImageFont.truetype(os.path.join(H, 'ElMessiri-Bold.ttf'), int(pt * S * 0.92))   # clearer digits
+    parts = [('٣٤', m), ('−', g), ('  =  ', g), ('١٠', m), (' − ', g), ('ص', f), ('٣', m)]   # left -> right (visual)
+    def bb(t, font): return font.getbbox(t, direction='rtl', language='ar') if font is not g else font.getbbox(t)
+    W = sum(bb(t, ft)[2] - bb(t, ft)[0] for t, ft in parts) + 200
     im = Image.new('RGBA', (W, asc + desc + 8), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 4
     for t, ft in parts:
         l, _, r, _ = bb(t, ft)
         if ft is f: d.text((x - l, 4), t, font=ft, fill=(0, 0, 0, 255), direction='rtl', language='ar')
+        elif ft is m: d.text((x - l, 4 + asc - m.getmetrics()[0]), t, font=ft, fill=(0, 0, 0, 255), direction='rtl', language='ar')
         else: d.text((x - l, 4 + asc - g.getmetrics()[0] - int(pt * S * .05)), t, font=ft, fill=(0, 0, 0, 255))
-        x += r - l + (int(pt * S * .12) if ft is f else 0)
-    im = im.crop((0, 0, x + 4, im.height))
+        x += r - l + (int(pt * S * .12) if ft is not g else 0)
+    bx = im.getbbox(); im = im.crop((0, 0, bx[2] + 6, im.height))
     b = io.BytesIO(); im.save(b, 'PNG'); return ImageReader(io.BytesIO(b.getvalue())), im.width / S, im.height / S, (asc + 4) / S
 def run(src, dst, page, colon_x, base_y, pt=15):
     pdf = pikepdf.open(src, allow_overwriting_input=True); P = pdf.pages[page - 1]
