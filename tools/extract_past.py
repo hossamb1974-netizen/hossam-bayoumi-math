@@ -9,12 +9,13 @@ SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 
         ('pg12a', 'إحصاء', 'الثاني عشر أدبي', 'a7a0d834', 'c0878292'),
         ('pg11a', 'إحصاء', 'الحادي عشر أدبي', '82b4ebf5', 'a6768423'),
         ('pm7x', 'رياضيات', 'الصف السابع', 'pm7xq-fix', 'pm7xa-fix'),
-        ('pm9', 'رياضيات', 'الصف التاسع', 'pm9xq-fix', 'pm9xa-fix')]
-MID = {'pm7x', 'pm9'}
+        ('pm9', 'رياضيات', 'الصف التاسع', 'pm9xq-fix', 'pm9xa-fix'),
+        ('pm8', 'رياضيات', 'الصف الثامن', 'db28e5f2', '33d73b0c')]
+MID = {'pm7x', 'pm9', 'pm8'}
 TEXT_SRC = {'pm9': ('ff15bb73', '34a1abda')}
 DROP_SHEET = {'pm7x', 'pm9'}
-MARKS_FIX = {'pm9-y1-03': 7, 'pm9-y4-03': 7, 'pm9-y5-03': 7, 'pm9-y6-01': 8, 'pm9-y6-03': 7, 'pm9-y7-01': 8, 'pm9-y7-03': 8}   # part (b) (absolute value, cancelled unit) removed from the page
-BY_DISTRICT = {'pm7x', 'pm9'}   # one year, several educational districts: one model per exam
+MARKS_FIX = {'pm8-y6-01': 8, 'pm8-y7-02': 7, 'pm9-y1-03': 7, 'pm9-y4-03': 7, 'pm9-y5-03': 7, 'pm9-y6-01': 8, 'pm9-y6-03': 7, 'pm9-y7-01': 8, 'pm9-y7-03': 8}   # part (b) (absolute value, cancelled unit) removed from the page
+BY_DISTRICT = {'pm7x', 'pm9', 'pm8'}   # one year, several educational districts: one model per exam
 DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
              ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]
 def district(t, n):
@@ -50,11 +51,25 @@ def title(t):
     if part in ('أ', 'a') and ('(ب)' in t or '()b' in t): part = None   # both parts on one page
     if part == 'أ' and '(ب)' not in t and not re.search(r'السؤال\S{0,8}\(أ\)', t[:0]): part = part if marks and marks < sum(int(x) for x in re.findall(r'\((\d+)درجة\)', t)) else None
     return q, part, marks
-def crop_page(doc, i):
+def crop_page(doc, i, top=92):
     img = doc[i].render(scale=SC).to_pil().convert('RGB')
     W, H = img.size
     # below the exam title line (~ y 95pt) and above the footer (~ y 790pt)
-    return trim(img.crop((int(14 * SC), int(92 * SC), W - int(14 * SC), int(792 * SC))))
+    return trim(img.crop((int(14 * SC), int(top * SC), W - int(14 * SC), int(792 * SC))))
+# fixed layout: after the cover, every exam takes N pages: four question pages, objective pages, then the answer sheet
+FIXED = {'pm8': dict(per=7, obj=[5, 6], sheet=7, districts=['منطقة الفروانية', 'منطقة الأحمدي', 'منطقة الجهراء', 'التعليم الخاص', 'منطقة العاصمة', 'منطقة حولي', 'منطقة مبارك الكبير'])}
+QNAMES = ['الأول', 'الثاني', 'الثالث', 'الرابع']
+def fixed_units(key, path, is_q):
+    f = FIXED[key]; out = []
+    for e, d in enumerate(f['districts']):
+        s = 2 + e * f['per']
+        for k in range(4):
+            t = page_text(path, s + k)
+            m = sum(int(x) for x in re.findall(r'\((\d+)درجات?\)', t))
+            out.append(dict(year=d, kind='q', q=QNAMES[k], p=None, marks=m, pages=[s + k], top=63 if k == 0 else 92))
+        pages = [s + p - 1 for p in f['obj']] + ([] if is_q else [s + f['sheet'] - 1])
+        out.append(dict(year=d, kind='obj', q=None, p=None, marks=0, pages=pages))
+    return out
 def run(key, subj, grade, qf, af):
     qpath = glob.glob(U + qf + '*.pdf')[0]; apath = glob.glob(U + af + '*.pdf')[0]
     qd, ad = pdfium.PdfDocument(qpath), pdfium.PdfDocument(apath)
@@ -79,7 +94,8 @@ def run(key, subj, grade, qf, af):
             if k == 'q' and p is None and out and out[-1]['q'] == q and out[-1]['p'] in ('a', 'أ'): p = 'b' if out[-1]['p'] == 'a' else 'ب'
             out.append(dict(year=cur_year, kind=k, q=q, p=p, marks=m, pages=[i]))
         return out
-    if key in TEXT_SRC:   # pages re-laid-out (objective pages enlarged): read the text from the original files
+    if key in FIXED: qu, au = fixed_units(key, qpath, True), fixed_units(key, apath, False)
+    elif key in TEXT_SRC:   # pages re-laid-out (objective pages enlarged): read the text from the original files
         qt, at = (glob.glob(U + f + '*.pdf')[0] for f in TEXT_SRC[key])
         qu, au = units_of(qt, qd, True), units_of(at, ad)
     else: qu, au = units_of(qpath, qd, True), units_of(apath, ad)
@@ -103,8 +119,8 @@ def run(key, subj, grade, qf, af):
         else:
             ttl = f"السؤال {u['q'] or ''}".strip() + (f" ({u['p']})" if u['p'] else '')
             marks, obj = (u['marks'] or None), False
-        qimgs = [crop_page(qd, i - 1) for i in u['pages']]
-        aimgs = [crop_page(ad, i - 1) for i in a['pages']]
+        qimgs = [crop_page(qd, i - 1, u.get('top', 92)) for i in u['pages']]
+        aimgs = [crop_page(ad, i - 1, a.get('top', 92)) for i in a['pages']]
         if len(qimgs) > 1:  # stack question pages
             w = max(i.width for i in qimgs); h = sum(i.height for i in qimgs)
             c = Image.new('RGB', (w, h), 'white'); y = 0

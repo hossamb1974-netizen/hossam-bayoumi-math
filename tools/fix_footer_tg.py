@@ -7,6 +7,8 @@ def run(src, dst, box=(17.0, 799.5, 56.8, 839.2)):
     pdf = pikepdf.open(src)
     for page in pdf.pages:
         mb = [float(v) for v in page.mediabox]; pw, ph = mb[2] - mb[0], mb[3] - mb[1]
+        # only pages whose footer already carries the Telegram link (the cover has none)
+        if not any(a.get('/A') is not None and str(a.A.get('/URI', '')) in (OLD, NEW) and float(a.Rect[1]) < 60 for a in (page.obj.get('/Annots') or [])): continue
         x0, t, x1, b = box; W = x1 - x0; y = ph - b
         buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(pw, ph))
         c.setFillColor(HexColor('#ffffff')); c.rect(x0 - .5, y - .5, W + 1, W + 1, stroke=0, fill=1)
