@@ -10,12 +10,13 @@ SETS = [('pg12s', 'رياضيات', 'الثاني عشر علمي', '8c99b155', 
         ('pg11a', 'إحصاء', 'الحادي عشر أدبي', '82b4ebf5', 'a6768423'),
         ('pm7x', 'رياضيات', 'الصف السابع', 'pm7xq-fix', 'pm7xa-fix'),
         ('pm9', 'رياضيات', 'الصف التاسع', 'pm9xq-fix', 'pm9xa-fix'),
-        ('pm8', 'رياضيات', 'الصف الثامن', 'db28e5f2', '33d73b0c')]
-MID = {'pm7x', 'pm9', 'pm8'}
+        ('pm8', 'رياضيات', 'الصف الثامن', 'db28e5f2', '33d73b0c'),
+        ('pm6', 'رياضيات', 'الصف السادس', '42b6a674', '2b9f36ad')]
+MID = {'pm7x', 'pm9', 'pm8', 'pm6'}
 TEXT_SRC = {'pm9': ('ff15bb73', '34a1abda')}
 DROP_SHEET = {'pm7x', 'pm9'}
 MARKS_FIX = {'pm8-y6-01': 8, 'pm8-y7-02': 7, 'pm9-y1-03': 7, 'pm9-y4-03': 7, 'pm9-y5-03': 7, 'pm9-y6-01': 8, 'pm9-y6-03': 7, 'pm9-y7-01': 8, 'pm9-y7-03': 8}   # part (b) (absolute value, cancelled unit) removed from the page
-BY_DISTRICT = {'pm7x', 'pm9', 'pm8'}   # one year, several educational districts: one model per exam
+BY_DISTRICT = {'pm7x', 'pm9', 'pm8', 'pm6'}   # one year, several educational districts: one model per exam
 DISTRICTS = [('مباركالكبير', 'منطقة مبارك الكبير'), ('العاصمة', 'منطقة العاصمة'), ('حولي', 'منطقة حولي'), ('الفروانية', 'منطقة الفروانية'),
              ('الجهراء', 'منطقة الجهراء'), ('الأحمدي', 'منطقة الأحمدي'), ('التعليمالخاص', 'التعليم الخاص')]
 def district(t, n):
@@ -57,17 +58,19 @@ def crop_page(doc, i, top=92):
     # below the exam title line (~ y 95pt) and above the footer (~ y 790pt)
     return trim(img.crop((int(14 * SC), int(top * SC), W - int(14 * SC), int(792 * SC))))
 # fixed layout: after the cover, every exam takes N pages: four question pages, objective pages, then the answer sheet
-FIXED = {'pm8': dict(per=7, obj=[5, 6], sheet=7, districts=['منطقة الفروانية', 'منطقة الأحمدي', 'منطقة الجهراء', 'التعليم الخاص', 'منطقة العاصمة', 'منطقة حولي', 'منطقة مبارك الكبير'])}
+D7 = ['منطقة الفروانية', 'منطقة الأحمدي', 'منطقة الجهراء', 'التعليم الخاص', 'منطقة العاصمة', 'منطقة حولي', 'منطقة مبارك الكبير']
+# per exam: (first page, number of objective pages); the answer sheet follows the objective pages
+FIXED = {'pm8': dict(exams=[(2 + 7 * e, 2) for e in range(7)], districts=D7),
+         'pm6': dict(exams=[(2, 1), (8, 1), (14, 1), (20, 1), (26, 1), (32, 1), (38, 2)], districts=D7)}
 QNAMES = ['الأول', 'الثاني', 'الثالث', 'الرابع']
 def fixed_units(key, path, is_q):
     f = FIXED[key]; out = []
-    for e, d in enumerate(f['districts']):
-        s = 2 + e * f['per']
+    for (s, no), d in zip(f['exams'], f['districts']):
         for k in range(4):
             t = page_text(path, s + k)
             m = sum(int(x) for x in re.findall(r'\((\d+)درجات?\)', t))
             out.append(dict(year=d, kind='q', q=QNAMES[k], p=None, marks=m, pages=[s + k], top=63 if k == 0 else 92))
-        pages = [s + p - 1 for p in f['obj']] + ([] if is_q else [s + f['sheet'] - 1])
+        pages = list(range(s + 4, s + 4 + no)) + ([] if is_q else [s + 4 + no])
         out.append(dict(year=d, kind='obj', q=None, p=None, marks=0, pages=pages))
     return out
 def run(key, subj, grade, qf, af):
